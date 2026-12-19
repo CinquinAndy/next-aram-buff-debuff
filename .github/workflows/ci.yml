@@ -31,9 +31,13 @@ jobs:
           cache: pnpm
       # Même commande que Railpack en production
       - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      # Test de fumée : lance l'appli construite avec `next start`, comme en production, devant un faux
+      # PocketBase local, et vérifie que l'accueil, les routes d'API et /api/health répondent avec le contenu attendu
+      - run: pnpm test:smoke
 
   client-bureau:
     name: Client de bureau (tests et compilation)

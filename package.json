@@ -17,6 +17,7 @@
     "init:pocketbase": "bun scripts/init-pocketbase.ts",
     "test": "vitest run",
     "test:live": "vitest run --config vitest.live.config.ts",
+    "test:smoke": "tsx scripts/test-fumee.ts",
     "typecheck": "tsc --noEmit",
     "snapshot:wiki": "tsx scripts/instantane-wiki.ts"
   },
