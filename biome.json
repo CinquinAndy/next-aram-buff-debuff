@@ -1,5 +1,5 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.3.5/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
 	"vcs": {
 		"enabled": true,
 		"clientKind": "git",
@@ -14,7 +14,9 @@
 			"!**/package.json",
 			"!**/tsconfig.json",
 			"!**/tests/fixtures",
-			"!html_exemple.html"
+			"!html_exemple.html",
+			"!**/*.md",
+			"!**/*.yml"
 		],
 		"maxSize": 1048576
 	},
@@ -42,7 +44,7 @@
 		},
 		"enabled": true,
 		"rules": {
-			"recommended": true,
+			"preset": "recommended",
 			"correctness": {
 				"useExhaustiveDependencies": "off",
 				"noUnusedVariables": "error",
