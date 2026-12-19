@@ -1,11 +1,11 @@
-import {
-	Champion,
-	ModificationScore,
-	STAT_WEIGHTS,
-	GameModeStats,
-	AramStats,
-} from '@/app/lib/types'
 import type { GameMode } from '@/app/components/GameModeSelector'
+import {
+	type AramStats,
+	type Champion,
+	type GameModeStats,
+	type ModificationScore,
+	STAT_WEIGHTS,
+} from '@/app/lib/types'
 
 /**
  * Default stats when no modifications exist
@@ -24,10 +24,7 @@ export const DEFAULT_GAME_MODE_STATS: AramStats = {
 /**
  * Get stats for a specific game mode from champion data
  */
-export const getGameModeStats = (
-	champion: Champion,
-	mode: GameMode
-): AramStats => {
+export const getGameModeStats = (champion: Champion, mode: GameMode): AramStats => {
 	// For ARAM, use the legacy aram field for backward compatibility
 	if (mode === 'aram') {
 		return champion.aram
@@ -60,10 +57,7 @@ export const getGameModeStats = (
 /**
  * Check if a champion has any modifications for a specific game mode
  */
-export const hasGameModeModifications = (
-	champion: Champion,
-	mode: GameMode
-): boolean => {
+export const hasGameModeModifications = (champion: Champion, mode: GameMode): boolean => {
 	const stats = getGameModeStats(champion, mode)
 	return Object.values(stats).some(value => value !== undefined && value !== 1)
 }
@@ -71,9 +65,7 @@ export const hasGameModeModifications = (
 /**
  * Get all available game modes that have data for any champion
  */
-export const getAvailableGameModes = (
-	champions: Record<string, Champion>
-): GameMode[] => {
+export const getAvailableGameModes = (champions: Record<string, Champion>): GameMode[] => {
 	const modes = new Set<GameMode>()
 
 	// Mayhem and ARAM are always available: Mayhem falls back to the ARAM values
@@ -136,9 +128,7 @@ export const formatStatValue = (statKey: string, value: number): string => {
 /**
  * Calculate modification score for given stats
  */
-export const calculateModificationScoreFromStats = (
-	stats: AramStats | GameModeStats
-): ModificationScore => {
+export const calculateModificationScoreFromStats = (stats: AramStats | GameModeStats): ModificationScore => {
 	let total = 0
 	let buffs = 0
 	let nerfs = 0
@@ -153,7 +143,7 @@ export const calculateModificationScoreFromStats = (
 		const statWeight = STAT_WEIGHTS[key as keyof typeof STAT_WEIGHTS] ?? 1
 		const isPositive = isStatPositive(key, value)
 
-		let magnitude
+		let magnitude: number
 		if (key === 'ability_haste') {
 			// Flat value (+20, -10): 1 only means "unmodified", it is not the baseline
 			magnitude = Math.abs(value) * statWeight
@@ -188,19 +178,14 @@ export const calculateModificationScoreFromStats = (
 /**
  * Calculate modification score for a champion (legacy, uses ARAM stats)
  */
-export const calculateModificationScore = (
-	champion: Champion
-): ModificationScore => {
+export const calculateModificationScore = (champion: Champion): ModificationScore => {
 	return calculateModificationScoreFromStats(champion.aram)
 }
 
 /**
  * Calculate modification score for a champion in a specific game mode
  */
-export const calculateModificationScoreForMode = (
-	champion: Champion,
-	mode: GameMode
-): ModificationScore => {
+export const calculateModificationScoreForMode = (champion: Champion, mode: GameMode): ModificationScore => {
 	const stats = getGameModeStats(champion, mode)
 	return calculateModificationScoreFromStats(stats)
 }

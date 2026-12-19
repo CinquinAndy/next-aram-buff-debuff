@@ -4,20 +4,17 @@
  * @module services/WikiDataService
  */
 
+import { after } from 'next/server'
 import { type DataSource, SOURCES_CONFIG } from '@/app/config/sources'
 import { validateChampionData } from '@/app/lib/dataValidation'
-import { dataRevision, patchFromDdragonVersion } from '@/app/lib/patchVersion'
 import { findWikiConflicts, validateMayhemData } from '@/app/lib/mayhem'
 import { parseMayhemPage } from '@/app/lib/mayhemParser'
+import { dataRevision, patchFromDdragonVersion } from '@/app/lib/patchVersion'
 import type { ChampionData, MayhemData } from '@/app/lib/types'
 import { parseChampionData } from '@/app/lib/wikiParser'
-import { after } from 'next/server'
-import { HttpService } from './http'
 import { ImageService } from '@/app/services/ImageService'
-import {
-	PocketBaseService,
-	type WikiFetchResult,
-} from '@/app/services/PocketBaseService'
+import { PocketBaseService, type WikiFetchResult } from '@/app/services/PocketBaseService'
+import { HttpService } from './http'
 
 interface WikiFetchOptions {
 	forceRefresh?: boolean
@@ -48,15 +45,13 @@ export class WikiDataService {
 	/**
 	 * Ensure champion images are available and add image paths to champion data
 	 */
-	private async ensureChampionImages(
-		championData: ChampionData
-	): Promise<void> {
+	private async ensureChampionImages(championData: ChampionData): Promise<void> {
 		const imageService = ImageService.getInstance()
 		const championNames = Object.values(championData).map(champion => {
-			if (champion.name == 'GnarBig') {
+			if (champion.name === 'GnarBig') {
 				champion.name = 'Gnar'
 			}
-			if (champion.name == 'MonkeyKing') {
+			if (champion.name === 'MonkeyKing') {
 				champion.name = 'Wukong'
 			}
 			return champion.name
@@ -73,9 +68,7 @@ export class WikiDataService {
 				}
 			})
 
-			console.info(
-				'WikiDataService: Successfully added splash art paths to champion data'
-			)
+			console.info('WikiDataService: Successfully added splash art paths to champion data')
 		} catch (error) {
 			console.error('WikiDataService: Error ensuring champion images:', error)
 		}
@@ -93,9 +86,7 @@ export class WikiDataService {
 		const pbData = await this.pocketbaseService.getData(true)
 
 		if (!pbData) {
-			throw new Error(
-				'No data available in PocketBase. Please call /api/refresh to populate the cache.'
-			)
+			throw new Error('No data available in PocketBase. Please call /api/refresh to populate the cache.')
 		}
 
 		console.info('WikiDataService: Returning PocketBase data', {

@@ -68,9 +68,7 @@ export class PocketBaseService {
 	 */
 	private validateConfig(): void {
 		if (!POCKETBASE_CONFIG.TOKEN) {
-			console.warn(
-				'PocketBaseService: No token found. Set POCKETBASE_TOKEN or PB_TOKEN in .env'
-			)
+			console.warn('PocketBaseService: No token found. Set POCKETBASE_TOKEN or PB_TOKEN in .env')
 		}
 		if (!POCKETBASE_CONFIG.BASE_URL) {
 			throw new Error('PocketBaseService: BASE_URL is required')
@@ -103,9 +101,7 @@ export class PocketBaseService {
 		try {
 			console.info('PocketBaseService: Fetching data from PocketBase', { noCache })
 
-			const url = this.getUrl(
-				`${POCKETBASE_CONFIG.ENDPOINTS.RECORDS}/${POCKETBASE_CONFIG.RECORD_ID}`
-			)
+			const url = this.getUrl(`${POCKETBASE_CONFIG.ENDPOINTS.RECORDS}/${POCKETBASE_CONFIG.RECORD_ID}`)
 
 			const fetchOptions: RequestInit & { next?: { revalidate?: number } } = {
 				method: 'GET',
@@ -173,9 +169,7 @@ export class PocketBaseService {
 			}
 
 			// Try to update first
-			const updateUrl = this.getUrl(
-				`${POCKETBASE_CONFIG.ENDPOINTS.RECORDS}/${POCKETBASE_CONFIG.RECORD_ID}`
-			)
+			const updateUrl = this.getUrl(`${POCKETBASE_CONFIG.ENDPOINTS.RECORDS}/${POCKETBASE_CONFIG.RECORD_ID}`)
 
 			const updateResponse = await fetch(updateUrl, {
 				method: 'PATCH',
