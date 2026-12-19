@@ -1,6 +1,13 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"extends": ["config:base"],
+	"extends": ["config:recommended"],
+	"minimumReleaseAge": "3 days",
+	"internalChecksFilter": "strict",
+	"osvVulnerabilityAlerts": true,
+	"vulnerabilityAlerts": {
+		"enabled": true,
+		"minimumReleaseAge": null
+	},
 	"packageRules": [
 		{
 			"matchUpdateTypes": ["minor", "patch"],
@@ -8,6 +15,11 @@
 			"automerge": true,
 			"automergeType": "pr",
 			"automergeStrategy": "squash"
+		},
+		{
+			"description": "Jamais de fusion automatique pour une version majeure : elle attend une relecture.",
+			"matchUpdateTypes": ["major"],
+			"automerge": false
 		},
 		{
 			"description": "La CI reproduit la prod Railpack : Node 22 (RAILPACK_NODE_VERSION dans Coolify). Monter Node et @types/node seulement en même temps que la prod.",
