@@ -9,12 +9,8 @@ import path from 'path'
  */
 export class ImageService {
 	private static instance: ImageService
-	private static readonly IMAGE_DIR = path.join(
-		process.cwd(),
-		'public/images/champions'
-	)
-	private static readonly BASE_URL =
-		'https://ddragon.leagueoflegends.com/cdn/img/champion/splash'
+	private static readonly IMAGE_DIR = path.join(process.cwd(), 'public/images/champions')
+	private static readonly BASE_URL = 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash'
 
 	/**
 	 * Private constructor to enforce singleton pattern
@@ -43,10 +39,7 @@ export class ImageService {
 		try {
 			if (!fs.existsSync(ImageService.IMAGE_DIR)) {
 				fs.mkdirSync(ImageService.IMAGE_DIR, { recursive: true })
-				console.info(
-					'ImageService: Image directory created at',
-					ImageService.IMAGE_DIR
-				)
+				console.info('ImageService: Image directory created at', ImageService.IMAGE_DIR)
 			}
 		} catch (error) {
 			console.error('ImageService: Failed to create image directory:', error)
@@ -74,21 +67,28 @@ export class ImageService {
 	}
 
 	/**
+	 * File name of a champion's splash art: Data Dragon's key for the champion.
+	 * Wukong's key is "MonkeyKing" and Mega Gnar shares Gnar's art; the page reads the same names.
+	 * Only letters and digits are kept, so the name cannot leave the image directory.
+	 */
+	private static fileName(championName: string): string {
+		return championName
+			.replace(/[^a-zA-Z0-9]/g, '')
+			.replace('GnarBig', 'Gnar')
+			.replace('Wukong', 'MonkeyKing')
+	}
+
+	/**
 	 * Download and save a champion's splash art
-	 * @param championName - The name of the champion
+	 * @param fileName - Data Dragon key of the champion, see fileName()
 	 * @returns Promise resolving to true if successful, false otherwise
 	 */
-	private async downloadImage(championName: string): Promise<boolean> {
-		if (championName.includes('GnarBig')) {
-			championName = championName.replace('GnarBig', 'Gnar')
-		}
-
-		championName = championName.replace('Wukong', 'MonkeyKing')
-		const imageUrl = `${ImageService.BASE_URL}/${championName}_0.jpg`
-		const localPath = this.getLocalImagePath(championName)
+	private async downloadImage(fileName: string): Promise<boolean> {
+		const imageUrl = `${ImageService.BASE_URL}/${fileName}_0.jpg`
+		const localPath = this.getLocalImagePath(fileName)
 
 		try {
-			console.info(`ImageService: Downloading splash art for ${championName}`)
+			console.info(`ImageService: Downloading splash art for ${fileName}`)
 			console.info(`ImageService: URL: ${imageUrl}`)
 			console.info(`ImageService: Local path: ${localPath}`)
 
@@ -103,15 +103,10 @@ export class ImageService {
 
 			fs.writeFileSync(localPath, buffer)
 
-			console.info(
-				`ImageService: Successfully downloaded splash art for ${championName}`
-			)
+			console.info(`ImageService: Successfully downloaded splash art for ${fileName}`)
 			return true
 		} catch (error) {
-			console.error(
-				`ImageService: Error downloading splash art for ${championName}:`,
-				error
-			)
+			console.error(`ImageService: Error downloading splash art for ${fileName}:`, error)
 			return false
 		}
 	}
@@ -123,20 +118,20 @@ export class ImageService {
 	 * @returns Promise resolving to the local image path
 	 */
 	public async ensureChampionImage(championName: string): Promise<string> {
-		let sanitizedName = championName.replace(/[^a-zA-Z0-9]/g, '')
+		// Look for the file under the name it is saved with: looking for "Wukong_splash.jpg" while
+		// saving "MonkeyKing_splash.jpg" downloaded the image again on every page view
+		const fileName = ImageService.fileName(championName)
 
-		if (!this.imageExists(sanitizedName)) {
-			console.info(
-				`ImageService: Splash art for ${championName} not found locally`
-			)
-			const success = await this.downloadImage(sanitizedName)
+		if (!this.imageExists(fileName)) {
+			console.info(`ImageService: Splash art for ${championName} not found locally`)
+			const success = await this.downloadImage(fileName)
 
 			if (!success) {
 				throw new Error(`Failed to download splash art for ${championName}`)
 			}
 		}
 
-		return `/images/champions/${sanitizedName}_splash.jpg`
+		return `/images/champions/${fileName}_splash.jpg`
 	}
 
 	/**
@@ -144,12 +139,8 @@ export class ImageService {
 	 * @param championNames - Array of champion names
 	 * @returns Promise resolving to a map of champion names to image paths
 	 */
-	public async ensureChampionImages(
-		championNames: string[]
-	): Promise<Map<string, string>> {
-		console.info(
-			`ImageService: Ensuring splash arts for ${championNames.length} champions`
-		)
+	public async ensureChampionImages(championNames: string[]): Promise<Map<string, string>> {
+		console.info(`ImageService: Ensuring splash arts for ${championNames.length} champions`)
 
 		const imagePaths = new Map<string, string>()
 
@@ -158,10 +149,7 @@ export class ImageService {
 				const path = await this.ensureChampionImage(name)
 				imagePaths.set(name, path)
 			} catch (error) {
-				console.error(
-					`ImageService: Failed to ensure splash art for ${name}:`,
-					error
-				)
+				console.error(`ImageService: Failed to ensure splash art for ${name}:`, error)
 			}
 		}
 
