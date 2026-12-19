@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-	applyMayhem,
-	findChampion,
-	findWikiConflicts,
-	mayhemForChampion,
-	validateMayhemData,
-} from '@/app/lib/mayhem'
+import { applyMayhem, findChampion, findWikiConflicts, mayhemForChampion, validateMayhemData } from '@/app/lib/mayhem'
 import {
 	extractMayhemSection,
 	htmlToText,
@@ -63,6 +57,14 @@ describe('parseStatLine', () => {
 			stat: 'dmg_dealt',
 			value: 0.9,
 			from: 0.87,
+		})
+	})
+
+	it('reads the label the wiki uses for Yasuo, "Total attack speed increase"', () => {
+		expect(parseStatLine('Total attack speed increase changed to 0% from +2.5%.')).toEqual({
+			stat: 'attack_speed',
+			value: 1,
+			from: 1.025,
 		})
 	})
 
@@ -163,9 +165,9 @@ describe('Mayhem values', () => {
 		expect(aatrox?.mayhem?.overridden).toEqual([])
 
 		const withoutPage = Object.values(applyMayhem(data))
-		expect(withoutPage.every(champion => JSON.stringify(champion.mayhem?.stats) === JSON.stringify(champion.aram))).toBe(
-			true
-		)
+		expect(
+			withoutPage.every(champion => JSON.stringify(champion.mayhem?.stats) === JSON.stringify(champion.aram))
+		).toBe(true)
 	})
 
 	it('lists where the module and the Mayhem page disagree on the ARAM value', () => {
