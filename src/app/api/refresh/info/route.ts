@@ -36,10 +36,6 @@ export async function GET() {
 			patchVersion: data.patchVersion,
 		})
 
-		// Get a sample champion for debugging
-		const championIds = Object.keys(data.data)
-		const sampleChampion = championIds.length > 0 ? data.data[championIds[0]] : null
-
 		return NextResponse.json({
 			age, // in milliseconds
 			patchVersion: data.patchVersion,
@@ -47,7 +43,7 @@ export async function GET() {
 			source: data.source,
 			sourceUpdatedAt: data.sourceUpdatedAt,
 			lastUpdate: new Date(data.timestamp),
-			championsCount: championIds.length,
+			championsCount: Object.keys(data.data).length,
 			mayhem: data.mayhem
 				? {
 						source: data.mayhem.source,
@@ -56,7 +52,6 @@ export async function GET() {
 						championsCount: data.mayhem.champions.length,
 					}
 				: null,
-			sample: sampleChampion,
 		})
 	} catch (error) {
 		console.error('API: Error fetching data info:', error)

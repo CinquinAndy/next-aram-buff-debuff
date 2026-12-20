@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { X, RefreshCw } from 'lucide-react'
+import { RefreshCw, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
 
 interface DataInfo {
 	age: number // in milliseconds
@@ -15,29 +15,22 @@ export default function RefreshPopup() {
 
 	const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000
 
-	// Check data age on mount
+	// Read the data age once, when the page loads. The effect must not depend on the answer:
+	// `age` is different in every response, so depending on it asked again without end.
 	useEffect(() => {
-		checkDataAge()
-		// Auto-open if data is old
-		const timer = setTimeout(() => {
-			if (dataInfo && dataInfo.age > TWENTY_FOUR_HOURS) {
-				setIsOpen(true)
+		const checkDataAge = async () => {
+			try {
+				const response = await fetch('/api/refresh/info')
+				if (response.ok) {
+					const info = await response.json()
+					setDataInfo(info)
+				}
+			} catch (error) {
+				console.error('Failed to check data age:', error)
 			}
-		}, 2000)
-		return () => clearTimeout(timer)
-	}, [dataInfo?.age])
-
-	const checkDataAge = async () => {
-		try {
-			const response = await fetch('/api/refresh/info')
-			if (response.ok) {
-				const info = await response.json()
-				setDataInfo(info)
-			}
-		} catch (error) {
-			console.error('Failed to check data age:', error)
 		}
-	}
+		checkDataAge()
+	}, [])
 
 	const formatAge = (ms: number): string => {
 		const hours = Math.floor(ms / (1000 * 60 * 60))
@@ -54,16 +47,12 @@ export default function RefreshPopup() {
 				type="button"
 				onClick={() => setIsOpen(true)}
 				className={`fixed bottom-4 left-4 p-3 rounded-full shadow-lg transition-all hover:scale-110 z-50 ${
-					isDataOld
-						? 'bg-orange-500 hover:bg-orange-600 animate-pulse'
-						: 'bg-blue-500 hover:bg-blue-600'
+					isDataOld ? 'bg-orange-500 hover:bg-orange-600 animate-pulse' : 'bg-blue-500 hover:bg-blue-600'
 				}`}
 				title="Data freshness"
 			>
 				<RefreshCw className="w-6 h-6 text-white" />
-				{isDataOld && (
-					<span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full" />
-				)}
+				{isDataOld && <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full" />}
 			</button>
 		)
 	}
@@ -72,9 +61,7 @@ export default function RefreshPopup() {
 		<div className="fixed bottom-4 left-4 bg-white rounded-lg shadow-2xl border border-gray-200 p-4 w-96 z-50 animate-in slide-in-from-bottom-5">
 			<div className="flex items-start justify-between mb-3">
 				<div className="flex items-center gap-2">
-					<RefreshCw
-						className={`w-5 h-5 ${isDataOld ? 'text-orange-500' : 'text-blue-500'}`}
-					/>
+					<RefreshCw className={`w-5 h-5 ${isDataOld ? 'text-orange-500' : 'text-blue-500'}`} />
 					<h3 className="font-semibold text-gray-900">Data freshness</h3>
 				</div>
 				<button
@@ -90,27 +77,21 @@ export default function RefreshPopup() {
 				{dataInfo && (
 					<div className="text-sm space-y-1">
 						<p className="text-gray-600">
-							<span className="font-medium">Last update:</span>{' '}
-							{formatAge(dataInfo.age)}
+							<span className="font-medium">Last update:</span> {formatAge(dataInfo.age)}
 						</p>
 						{dataInfo.patchVersion && (
 							<p className="text-gray-600">
-								<span className="font-medium">Patch:</span>{' '}
-								{dataInfo.patchVersion}
+								<span className="font-medium">Patch:</span> {dataInfo.patchVersion}
 							</p>
 						)}
-						{isDataOld && (
-							<p className="text-orange-600 font-medium mt-2">
-								⚠️ Data is more than 24h old
-							</p>
-						)}
+						{isDataOld && <p className="text-orange-600 font-medium mt-2">⚠️ Data is more than 24h old</p>}
 					</div>
 				)}
 
 				{/* No refresh button: POST /api/refresh needs REFRESH_SECRET, which a visitor's browser must not hold */}
 				<p className="text-sm text-gray-600">
-					The ARAM data from the League of Legends wiki refreshes automatically when it is more than 24h old
-					and someone opens the site.
+					The ARAM data from the League of Legends wiki refreshes automatically when it is more than 24h old and someone
+					opens the site.
 				</p>
 			</div>
 		</div>

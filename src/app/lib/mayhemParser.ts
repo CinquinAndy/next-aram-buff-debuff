@@ -20,6 +20,7 @@ const STAT_LABELS: Record<string, keyof AramStats> = {
 	'ability haste': 'ability_haste',
 	'attack speed': 'attack_speed',
 	'total attack speed': 'attack_speed',
+	'total attack speed increase': 'attack_speed',
 	tenacity: 'tenacity',
 	'energy regeneration': 'energy_regen',
 	'energy regen': 'energy_regen',
