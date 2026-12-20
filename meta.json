@@ -1,12 +1,135 @@
 {
   "source": "https://wiki.leagueoflegends.com/en-us/Module:ChampionData/data",
-  "sourceUpdatedAt": "2026-12-11T15:24:13.000Z",
+  "sourceUpdatedAt": "2026-12-09T20:26:45.000Z",
   "dataRevision": "V26.24",
   "championsCount": 173,
   "aramChangedCount": 134,
   "mayhem": {
     "source": "https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem",
-    "error": "Unreadable stat lines: Yasuo: \"Total attack speed increase changed to 0% from +2.5%.\""
+    "sourceUpdatedAt": "2026-12-20T07:25:19.000Z",
+    "championsCount": 77,
+    "wikiConflicts": [
+      {
+        "champion": "Annie",
+        "stat": "dmg_taken",
+        "module": 1.05,
+        "mayhemPageFrom": 0.95
+      },
+      {
+        "champion": "Ivern",
+        "stat": "shielding",
+        "module": 0.9,
+        "mayhemPageFrom": 0.8
+      },
+      {
+        "champion": "Janna",
+        "stat": "shielding",
+        "module": 1,
+        "mayhemPageFrom": 0.95
+      },
+      {
+        "champion": "Kalista",
+        "stat": "dmg_dealt",
+        "module": 1.05,
+        "mayhemPageFrom": 1.1
+      },
+      {
+        "champion": "Kalista",
+        "stat": "dmg_taken",
+        "module": 1,
+        "mayhemPageFrom": 0.9
+      },
+      {
+        "champion": "Locke",
+        "stat": "dmg_dealt",
+        "module": 1.15,
+        "mayhemPageFrom": 1
+      },
+      {
+        "champion": "Lux",
+        "stat": "shielding",
+        "module": 0.9,
+        "mayhemPageFrom": 0.8
+      },
+      {
+        "champion": "Mordekaiser",
+        "stat": "dmg_taken",
+        "module": 1,
+        "mayhemPageFrom": 1.02
+      },
+      {
+        "champion": "Renata Glasc",
+        "stat": "shielding",
+        "module": 1,
+        "mayhemPageFrom": 0.8
+      },
+      {
+        "champion": "Samira",
+        "stat": "dmg_taken",
+        "module": 1,
+        "mayhemPageFrom": 1.05
+      },
+      {
+        "champion": "Shyvana",
+        "stat": "dmg_taken",
+        "module": 0.95,
+        "mayhemPageFrom": 1.05
+      },
+      {
+        "champion": "Soraka",
+        "stat": "healing",
+        "module": 1,
+        "mayhemPageFrom": 1.05
+      },
+      {
+        "champion": "Teemo",
+        "stat": "ability_haste",
+        "module": -15,
+        "mayhemPageFrom": -10
+      },
+      {
+        "champion": "Varus",
+        "stat": "dmg_taken",
+        "module": 1,
+        "mayhemPageFrom": 1.05
+      },
+      {
+        "champion": "Vayne",
+        "stat": "dmg_dealt",
+        "module": 1,
+        "mayhemPageFrom": 1.05
+      },
+      {
+        "champion": "Vladimir",
+        "stat": "dmg_dealt",
+        "module": 1,
+        "mayhemPageFrom": 0.95
+      },
+      {
+        "champion": "Vladimir",
+        "stat": "dmg_taken",
+        "module": 1,
+        "mayhemPageFrom": 1.05
+      },
+      {
+        "champion": "Vladimir",
+        "stat": "healing",
+        "module": 1,
+        "mayhemPageFrom": 0.9
+      },
+      {
+        "champion": "Zaahen",
+        "stat": "dmg_taken",
+        "module": 1.05,
+        "mayhemPageFrom": 1
+      },
+      {
+        "champion": "Ziggs",
+        "stat": "dmg_dealt",
+        "module": 0.92,
+        "mayhemPageFrom": 0.87
+      }
+    ]
   },
   "license": "CC BY-SA 3.0, League of Legends Wiki"
 }
