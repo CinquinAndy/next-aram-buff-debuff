@@ -15,7 +15,8 @@ const WIKI = 'https://wiki.leagueoflegends.com/en-us/Module:ChampionData/data'
 const SNAPSHOT = 'https://raw.githubusercontent.com/CinquinAndy/next-aram-buff-debuff/donnees-wiki/ChampionData.lua'
 const DDRAGON = 'https://ddragon.leagueoflegends.com/api/versions.json'
 const MAYHEM = 'https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem'
-const MAYHEM_SNAPSHOT = 'https://raw.githubusercontent.com/CinquinAndy/next-aram-buff-debuff/donnees-wiki/ARAM_Mayhem.html'
+const MAYHEM_SNAPSHOT =
+	'https://raw.githubusercontent.com/CinquinAndy/next-aram-buff-debuff/donnees-wiki/ARAM_Mayhem.html'
 const PB_RECORD = 'https://lol.andy-cinquin.fr/api/collections/data/records/latestaramdata1'
 
 const page = fixture('module-page.html')
@@ -142,7 +143,7 @@ describe('refresh chain', () => {
 
 	it('never saves an empty or partial page', async () => {
 		const network = installNetwork(await storedV2523())
-		const truncated = page.slice(0, Math.floor(page.length / 3)) + '\n}\n-- </pre>'
+		const truncated = `${page.slice(0, Math.floor(page.length / 3))}\n}\n-- </pre>`
 		network.routes.set(WIKI, () => text(truncated))
 		network.routes.set(SNAPSHOT, () => text('<pre>-- &lt;pre&gt;\nreturn {\n}\n-- &lt;/pre&gt;</pre>'))
 		const service = await loadService()

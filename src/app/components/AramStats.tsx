@@ -1,28 +1,15 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { Champion, AramStats } from '@/app/lib/types'
-import { Header } from '@/app/components/Header'
-import { ChampionCard } from '@/app/components/ChampionCard'
-import {
-	calculateModificationScoreForMode,
-	getAvailableGameModes,
-	getGameModeStats,
-} from '@/app/utils/aramUtils'
-import {
-	GameModeSelector,
-	type GameMode,
-} from '@/app/components/GameModeSelector'
 import Link from 'next/link'
-import { SOURCES_CONFIG } from '@/app/config/sources'
-import { ModificationScore } from '@/app/lib/types'
-import type { PageData } from '@/app/lib/actions'
+import { useMemo, useState } from 'react'
+import { ChampionCard } from '@/app/components/ChampionCard'
+import { type GameMode, GameModeSelector } from '@/app/components/GameModeSelector'
+import { Header } from '@/app/components/Header'
 import { MayhemGlobalChanges } from '@/app/components/MayhemGlobalChanges'
-
-interface ChampionWithScore extends Champion {
-	score: ModificationScore
-	currentModeStats: AramStats
-}
+import { SOURCES_CONFIG } from '@/app/config/sources'
+import type { PageData } from '@/app/lib/actions'
+import type { Champion } from '@/app/lib/types'
+import { calculateModificationScoreForMode, getAvailableGameModes, getGameModeStats } from '@/app/utils/aramUtils'
 
 export default function AramGrid({
 	championsData,
@@ -42,10 +29,7 @@ export default function AramGrid({
 	const [selectedMode, setSelectedMode] = useState<GameMode>('mayhem')
 
 	// Get available game modes based on champion data
-	const availableModes = useMemo(
-		() => getAvailableGameModes(championsData),
-		[championsData]
-	)
+	const availableModes = useMemo(() => getAvailableGameModes(championsData), [championsData])
 
 	// Base list of champions (sorted by name by default, stable order)
 	const baseChampionsList = useMemo(() => {
@@ -108,15 +92,9 @@ export default function AramGrid({
 				sortBy={sortBy}
 				onSort={setSortBy}
 				sortDirection={sortDirection}
-				onToggleDirection={() =>
-					setSortDirection(prev => (prev === 'asc' ? 'desc' : 'asc'))
-				}
+				onToggleDirection={() => setSortDirection(prev => (prev === 'asc' ? 'desc' : 'asc'))}
 			>
-				<GameModeSelector
-					selectedMode={selectedMode}
-					onModeChange={setSelectedMode}
-					availableModes={availableModes}
-				/>
+				<GameModeSelector selectedMode={selectedMode} onModeChange={setSelectedMode} availableModes={availableModes} />
 			</Header>
 
 			<main className="mx-auto max-w-7xl px-4 py-6">
@@ -141,9 +119,7 @@ export default function AramGrid({
 
 			<Link
 				href={'https://www.leagueoflegends.com/en-us/news/tags/patch-notes/'}
-				className={
-					'fixed left-0 top-[150px] rounded-3xl rounded-l bg-white/10 p-3 text-xs text-white md:top-[100px]'
-				}
+				className={'fixed left-0 top-[150px] rounded-3xl rounded-l bg-white/10 p-3 text-xs text-white md:top-[100px]'}
 			>
 				Last patch : {patchInfos.patchVersion}
 			</Link>

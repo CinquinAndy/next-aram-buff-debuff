@@ -31,7 +31,8 @@ async function tauriBackend(): Promise<Backend> {
 	}
 }
 
-const DEMO_CHAMPIONS_URL = import.meta.env.VITE_CHAMPIONS_URL ?? 'https://aram-balances-checker.forhives.fr/api/champions'
+const DEMO_CHAMPIONS_URL =
+	import.meta.env.VITE_CHAMPIONS_URL ?? 'https://aram-balances-checker.forhives.fr/api/champions'
 
 /** Demo: real champion data, fake client states switched from the demo bar (see main.ts) */
 function demoBackend(): Backend & { setDemoState(index: number): void } {

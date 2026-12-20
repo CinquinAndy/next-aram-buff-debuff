@@ -86,7 +86,14 @@ export function removedInMayhem(champion: Champion): StatLine[] {
 		.filter(stat => !isModified(champion.mayhem.stats[stat]) && isModified(champion.aram[stat]))
 		.map(stat => {
 			const value = champion.aram[stat] as number
-			return { stat, label: STAT_LABELS[stat], value, text: formatStat(stat, value), buff: isBuff(stat, value), mayhem: true }
+			return {
+				stat,
+				label: STAT_LABELS[stat],
+				value,
+				text: formatStat(stat, value),
+				buff: isBuff(stat, value),
+				mayhem: true,
+			}
 		})
 }
 

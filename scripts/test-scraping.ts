@@ -29,9 +29,7 @@ async function testScraping() {
 			.slice(0, 5)
 			.forEach(([id, champion]) => {
 				console.log(`\n${champion.name} (ID: ${id}):`)
-				const hasModifications = Object.values(champion.aram).some(
-					value => value !== 1
-				)
+				const hasModifications = Object.values(champion.aram).some(value => value !== 1)
 				if (hasModifications) {
 					console.log('  ARAM modifications:')
 					Object.entries(champion.aram).forEach(([stat, value]) => {

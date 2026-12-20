@@ -1,7 +1,7 @@
 'use client'
 
-import { motion } from 'motion/react'
 import { Gamepad2 } from 'lucide-react'
+import { motion } from 'motion/react'
 
 export type GameMode = 'mayhem' | 'aram' | 'urf' | 'usb' | 'ofa' | 'nb' | 'ar'
 
@@ -71,21 +71,14 @@ interface GameModeSelectorProps {
 	availableModes?: GameMode[]
 }
 
-export const GameModeSelector = ({
-	selectedMode,
-	onModeChange,
-	availableModes,
-}: GameModeSelectorProps) => {
+export const GameModeSelector = ({ selectedMode, onModeChange, availableModes }: GameModeSelectorProps) => {
 	// Filter to only show modes that have data (or all if not specified)
-	const modesToShow = availableModes
-		? GAME_MODES.filter(mode => availableModes.includes(mode.id))
-		: GAME_MODES
+	const modesToShow = availableModes ? GAME_MODES.filter(mode => availableModes.includes(mode.id)) : GAME_MODES
 
 	const currentMode = GAME_MODES.find(m => m.id === selectedMode)
 
 	return (
 		<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-
 			{/* Mode buttons */}
 			<div className="flex flex-wrap items-center gap-2">
 				{modesToShow.map(mode => {
@@ -121,12 +114,7 @@ export const GameModeSelector = ({
 			</div>
 
 			{/* Current mode description (mobile hidden, desktop visible) */}
-			{currentMode && (
-				<div className="hidden text-xs text-white/50 sm:block">
-					{currentMode.fullName}
-				</div>
-			)}
+			{currentMode && <div className="hidden text-xs text-white/50 sm:block">{currentMode.fullName}</div>}
 		</div>
 	)
 }
-

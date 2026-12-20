@@ -1,9 +1,8 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
 
 const siteConfig = {
 	name: 'ARAM Balance Checker',
-	description:
-		'Check all League of Legends ARAM champion balance changes and modifications in real-time',
+	description: 'Check all League of Legends ARAM champion balance changes and modifications in real-time',
 	url: 'https://aram-balances-checker.forhives.fr',
 	ogImage: '/og-image.jpg',
 	author: 'Forhives',
