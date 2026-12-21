@@ -44,11 +44,11 @@
 			"automerge": false
 		},
 		{
-			"description": "La CI reproduit la prod Railpack : Node 22 (RAILPACK_NODE_VERSION dans Coolify). Monter Node et @types/node seulement en même temps que la prod.",
+			"description": "La CI reproduit la prod Railpack : Node 26, fixé par le fichier .node-version (que Railpack lit avant RAILPACK_NODE_VERSION). Monter Node et @types/node seulement en même temps que la prod.",
 			"matchPackageNames": ["node", "@types/node"],
 			"matchUpdateTypes": ["major"],
 			"prBodyNotes": [
-				"La production (Railpack, Coolify) choisit sa version de Node à part, par `RAILPACK_NODE_VERSION`. Une CI verte ici ne dit rien de la prod : ne fusionner qu'en montant la prod en même temps."
+				"La production (Railpack, Coolify) choisit sa version de Node à part, par le fichier `.node-version`. Une CI verte ici ne dit rien de la prod : ne fusionner qu'en montant `.node-version` en même temps."
 			]
 		},
 		{
