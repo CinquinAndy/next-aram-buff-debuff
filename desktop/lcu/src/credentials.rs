@@ -68,13 +68,16 @@ fn is_client_process(name: &str) -> bool {
 
 /// Find the credentials of the running client, or None when it is not running.
 pub fn discover() -> Option<Credentials> {
-    let system = System::new_with_specifics(
+    // Since sysinfo 0.40 this fails on an unsupported system: the processes can't be read, so no running client
+    let Ok(system) = System::new_with_specifics(
         RefreshKind::nothing().with_processes(
             ProcessRefreshKind::nothing()
                 .with_cmd(UpdateKind::Always)
                 .with_exe(UpdateKind::Always),
         ),
-    );
+    ) else {
+        return None;
+    };
     let mut install_dirs = Vec::new();
     let mut found_process = false;
 
