@@ -1,11 +1,10 @@
 'use client'
 
-import { Search } from 'lucide-react'
-import { Input } from '@/components/ui/input'
-
-import { SortDropdown } from '@/app/components/SortDropdown'
 import { ResetIcon } from '@radix-ui/react-icons'
-import { ReactNode } from 'react'
+import { Search } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { SortDropdown } from '@/app/components/SortDropdown'
+import { Input } from '@/components/ui/input'
 
 export const Header = ({
 	searchTerm,
@@ -35,11 +34,7 @@ export const Header = ({
 				<div className={'w-full'}>
 					<div className="mx-auto max-w-7xl px-4">
 						{/* Game Mode Selector */}
-						{children && (
-							<div className="mb-4 border-b border-white/10 pb-4">
-								{children}
-							</div>
-						)}
+						{children && <div className="mb-4 border-b border-white/10 pb-4">{children}</div>}
 
 						<div className="flex flex-col gap-4 sm:flex-row sm:items-center">
 							<div className="relative flex-1">

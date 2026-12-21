@@ -1,8 +1,23 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"extends": ["config:base"],
+	"extends": ["config:recommended"],
+	"minimumReleaseAge": "3 days",
+	"internalChecksFilter": "strict",
+	"osvVulnerabilityAlerts": true,
+	"vulnerabilityAlerts": {
+		"enabled": true,
+		"minimumReleaseAge": null,
+		"addLabels": ["security"]
+	},
+	"lockFileMaintenance": {
+		"enabled": true,
+		"automerge": true,
+		"automergeType": "pr",
+		"automergeStrategy": "squash"
+	},
 	"packageRules": [
 		{
+			"description": "Correctifs et mineures d'un paquet en version 1.0 ou plus : fusion automatique, après 3 jours et CI verte.",
 			"matchUpdateTypes": ["minor", "patch"],
 			"matchCurrentVersion": "!/^0/",
 			"automerge": true,
@@ -10,16 +25,39 @@
 			"automergeStrategy": "squash"
 		},
 		{
-			"description": "La CI reproduit la prod Railpack : Node 22 (RAILPACK_NODE_VERSION dans Coolify). Monter Node et @types/node seulement en même temps que la prod.",
+			"description": "Paquet en 0.x : seul un correctif fusionne seul. Une mineure 0.x peut casser, elle attend une relecture.",
+			"matchUpdateTypes": ["patch"],
+			"matchCurrentVersion": "/^0/",
+			"automerge": true,
+			"automergeType": "pr",
+			"automergeStrategy": "squash"
+		},
+		{
+			"description": "Jamais de fusion automatique pour une version majeure : la PR reste ouverte, la CI dit si elle casse, et elle attend une relecture.",
+			"matchUpdateTypes": ["major"],
+			"automerge": false,
+			"addLabels": ["major"]
+		},
+		{
+			"description": "Remplacement d'un paquet par un autre : jamais fusionné seul.",
+			"matchUpdateTypes": ["replacement"],
+			"automerge": false
+		},
+		{
+			"description": "La CI reproduit la prod Railpack : Node 26, fixé par le fichier .node-version (que Railpack lit avant RAILPACK_NODE_VERSION). Monter Node et @types/node seulement en même temps que la prod.",
 			"matchPackageNames": ["node", "@types/node"],
 			"matchUpdateTypes": ["major"],
-			"enabled": false
+			"prBodyNotes": [
+				"La production (Railpack, Coolify) choisit sa version de Node à part, par le fichier `.node-version`. Une CI verte ici ne dit rien de la prod : ne fusionner qu'en montant `.node-version` en même temps."
+			]
 		},
 		{
 			"description": "La CI reproduit la prod Railpack, qui prend pnpm 9 d'après le lockfile v9. pnpm 10 et plus bloquent les scripts d'installation (esbuild) et divergeraient de la prod.",
 			"matchPackageNames": ["pnpm"],
 			"matchUpdateTypes": ["major"],
-			"enabled": false
+			"prBodyNotes": [
+				"La production (Railpack) prend pnpm 9 d'après le lockfile. Cette PR ne change que la CI : ne fusionner qu'après avoir fixé la même version pour la prod (champ `packageManager` de package.json) et vérifié un déploiement."
+			]
 		}
 	]
 }

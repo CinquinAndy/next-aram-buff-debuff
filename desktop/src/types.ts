@@ -1,14 +1,7 @@
 /** Shapes shared with the site (`src/app/lib/publicApi.ts`) and the Rust side (`lcu/src/state.rs`) */
 
 export type StatKey =
-	| 'dmg_dealt'
-	| 'dmg_taken'
-	| 'healing'
-	| 'shielding'
-	| 'ability_haste'
-	| 'attack_speed'
-	| 'energy_regen'
-	| 'tenacity'
+	'dmg_dealt' | 'dmg_taken' | 'healing' | 'shielding' | 'ability_haste' | 'attack_speed' | 'energy_regen' | 'tenacity'
 
 export type Stats = Partial<Record<StatKey, number>>
 

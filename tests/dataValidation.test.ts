@@ -33,7 +33,15 @@ describe('validateChampionData', () => {
 				id,
 				{
 					...champion,
-					aram: { dmg_dealt: 1, dmg_taken: 1, healing: 1, shielding: 1, ability_haste: 1, attack_speed: 1, energy_regen: 1 },
+					aram: {
+						dmg_dealt: 1,
+						dmg_taken: 1,
+						healing: 1,
+						shielding: 1,
+						ability_haste: 1,
+						attack_speed: 1,
+						energy_regen: 1,
+					},
 				},
 			])
 		)

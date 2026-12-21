@@ -1,25 +1,12 @@
 'use client'
 
-import type { AramStats, Champion } from '@/app/lib/types'
-import {
-	Anchor,
-	ArrowUpNarrowWide,
-	Droplet,
-	Heart,
-	Shield,
-	ShieldPlus,
-	Sword,
-	Zap,
-} from 'lucide-react'
-import {
-	calculateModificationScoreFromStats,
-	analyzeChampionStats,
-	formatStatValue,
-} from '@/app/utils/aramUtils'
-import { ChampionStatusBadges } from '@/app/components/ChampionStatusBadges'
-import { StatDisplay } from '@/app/components/StatDisplay'
-import type { GameMode } from '@/app/components/GameModeSelector'
+import { Anchor, ArrowUpNarrowWide, Droplet, Heart, Shield, ShieldPlus, Sword, Zap } from 'lucide-react'
 import Image from 'next/image'
+import { ChampionStatusBadges } from '@/app/components/ChampionStatusBadges'
+import type { GameMode } from '@/app/components/GameModeSelector'
+import { StatDisplay } from '@/app/components/StatDisplay'
+import type { AramStats, Champion } from '@/app/lib/types'
+import { analyzeChampionStats, calculateModificationScoreFromStats, formatStatValue } from '@/app/utils/aramUtils'
 
 const STAT_LABELS: Record<keyof AramStats, string> = {
 	dmg_dealt: 'Damage Dealt',
@@ -42,12 +29,7 @@ interface ChampionCardProps {
 /**
  * Enhanced champion card with modification score display
  */
-export const ChampionCard: React.FC<ChampionCardProps> = ({
-	champion,
-	rank,
-	gameMode = 'aram',
-	gameModeStats,
-}) => {
+export const ChampionCard: React.FC<ChampionCardProps> = ({ champion, rank, gameMode = 'aram', gameModeStats }) => {
 	// Use provided stats or fallback to aram stats
 	const stats = gameModeStats ?? champion.aram
 	const score = calculateModificationScoreFromStats(stats)
@@ -66,7 +48,7 @@ export const ChampionCard: React.FC<ChampionCardProps> = ({
 				<Image
 					height={200}
 					width={300}
-					src={`/images/champions/${champion.name == 'Wukong' ? 'MonkeyKing' : champion.name}_splash.jpg`}
+					src={`/images/champions/${champion.name === 'Wukong' ? 'MonkeyKing' : champion.name}_splash.jpg`}
 					alt={champion.name}
 					className="h-full w-full object-cover transition-all ease-in group-hover:scale-105"
 				/>
@@ -78,7 +60,7 @@ export const ChampionCard: React.FC<ChampionCardProps> = ({
 					<div
 						className={
 							'absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full p-2 text-sm font-bold text-white backdrop-blur-sm ' +
-							`${score.total == 0 ? 'bg-gray-500/50' : score.total > 0 ? 'bg-green-500/50' : 'bg-red-500/50'}`
+							`${score.total === 0 ? 'bg-gray-500/50' : score.total > 0 ? 'bg-green-500/50' : 'bg-red-500/50'}`
 						}
 					>
 						<span className={`text-xs italic`}>{score.total.toFixed(1)}</span>
@@ -144,7 +126,9 @@ export const ChampionCard: React.FC<ChampionCardProps> = ({
 				)}
 				{mayhem && mayhem.abilities.length > 0 && (
 					<div className="rounded-xl border border-rose-400/20 bg-rose-500/5 p-3 text-sm text-white/80">
-						<p className="mb-2 text-xs font-semibold uppercase tracking-wide text-rose-200">Mayhem-only ability changes</p>
+						<p className="mb-2 text-xs font-semibold uppercase tracking-wide text-rose-200">
+							Mayhem-only ability changes
+						</p>
 						<p className="mb-2 text-xs text-white/50">ARAM ability changes also apply and are not listed yet.</p>
 						<ul className="space-y-2">
 							{mayhem.abilities.map(ability => (

@@ -1,18 +1,12 @@
 'use client'
 
-import { motion } from 'motion/react'
-import { cn } from '@/lib/utils'
 import { ArrowUp } from 'lucide-react'
-import { StatDisplayProps } from '@/app/lib/types'
+import { motion } from 'motion/react'
+import type { StatDisplayProps } from '@/app/lib/types'
 import { formatStatValue, isStatPositive } from '@/app/utils/aramUtils'
+import { cn } from '@/lib/utils'
 
-export const StatDisplay = ({
-	icon: Icon,
-	label,
-	value,
-	statKey,
-	badge,
-}: StatDisplayProps) => {
+export const StatDisplay = ({ icon: Icon, label, value, statKey, badge }: StatDisplayProps) => {
 	const isPositive = isStatPositive(statKey, value)
 	const displayValue = formatStatValue(statKey, value)
 
@@ -29,9 +23,7 @@ export const StatDisplay = ({
 				<div
 					className={cn(
 						'flex h-10 w-10 items-center justify-center rounded-lg transition-colors',
-						isPositive
-							? 'bg-emerald-500/10 text-emerald-600'
-							: 'bg-rose-500/10 text-rose-600'
+						isPositive ? 'bg-emerald-500/10 text-emerald-600' : 'bg-rose-500/10 text-rose-600'
 					)}
 				>
 					<Icon className="h-4 w-4" />
@@ -49,18 +41,12 @@ export const StatDisplay = ({
 							)}
 						</span>
 						<span
-							className={cn(
-								'flex items-center gap-1 font-semibold',
-								isPositive ? 'text-emerald-600' : 'text-rose-600'
-							)}
+							className={cn('flex items-center gap-1 font-semibold', isPositive ? 'text-emerald-600' : 'text-rose-600')}
 						>
 							{/* Only show arrow for percentage-based stats */}
 							{statKey !== 'ability_haste' && (
 								<ArrowUp
-									className={cn(
-										'h-4 w-4 transform transition-transform',
-										isPositive ? 'rotate-0' : 'rotate-180'
-									)}
+									className={cn('h-4 w-4 transform transition-transform', isPositive ? 'rotate-0' : 'rotate-180')}
 								/>
 							)}
 							{displayValue}

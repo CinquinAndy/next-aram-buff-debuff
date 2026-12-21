@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { dataRevision, latestPatchVersion } from '@/app/lib/patchVersion'
-import { type Champion, type ChampionData } from '@/app/lib/types'
+import type { Champion, ChampionData } from '@/app/lib/types'
 import { extractLuaTable, hasAramChanges, parseChampionData, stripLuaComments } from '@/app/lib/wikiParser'
 import { fixture } from './helpers'
 
@@ -13,7 +13,9 @@ function byName(data: ChampionData, name: string): Champion[] {
 
 describe('stripLuaComments', () => {
 	it('removes whole-line and trailing comments', () => {
-		const lua = ['  ["range"] = 175,--see his passive', '  --["aram"] = { this is pointless', '  ["ms"] = 345,'].join('\n')
+		const lua = ['  ["range"] = 175,--see his passive', '  --["aram"] = { this is pointless', '  ["ms"] = 345,'].join(
+			'\n'
+		)
 		expect(stripLuaComments(lua)).toBe(['  ["range"] = 175,', '  ', '  ["ms"] = 345,'].join('\n'))
 	})
 
@@ -87,7 +89,14 @@ describe('parseChampionData on the extract', () => {
 
 	it('defaults every stat to 1, the "unmodified" value used by the UI', () => {
 		const [zaahen] = byName(data, 'Zaahen')
-		expect(zaahen.aram).toMatchObject({ healing: 1, shielding: 1, ability_haste: 1, attack_speed: 1, energy_regen: 1, tenacity: 1 })
+		expect(zaahen.aram).toMatchObject({
+			healing: 1,
+			shielding: 1,
+			ability_haste: 1,
+			attack_speed: 1,
+			energy_regen: 1,
+			tenacity: 1,
+		})
 	})
 
 	it('reads other game modes too (Azir in One for All)', () => {

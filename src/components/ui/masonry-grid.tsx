@@ -1,13 +1,7 @@
 // components/ui/masonry-grid.tsx
 
+import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
 import * as React from 'react'
-
-import {
-	motion,
-	useMotionValue,
-	useTransform,
-	useSpring,
-} from 'motion/react'
 import { cn } from '@/lib/utils'
 
 /**
@@ -80,25 +74,13 @@ const GridItem = ({ children }: { children: React.ReactNode }) => {
 	)
 }
 
-const MasonryGrid = <T,>({
-	items,
-	renderItem,
-	className,
-	gap = '1.5rem',
-	keyExtractor,
-}: MasonryGridProps<T>) => {
+const MasonryGrid = <T,>({ items, renderItem, className, gap = '1.5rem', keyExtractor }: MasonryGridProps<T>) => {
 	return (
-		<div
-			className={cn('w-full', className)}
-			style={{ columnGap: gap }}
-			role="list"
-		>
+		// biome-ignore lint/a11y/useSemanticElements: the grid is styled as div columns; ul/li would change the markup
+		<div className={cn('w-full', className)} style={{ columnGap: gap }} role="list">
 			{items.map((item, index) => (
-				<div
-					key={keyExtractor ? keyExtractor(item, index) : index}
-					className="mb-6 break-inside-avoid"
-					role="listitem"
-				>
+				// biome-ignore lint/a11y/useSemanticElements: see the list above
+				<div key={keyExtractor ? keyExtractor(item, index) : index} className="mb-6 break-inside-avoid" role="listitem">
 					<GridItem>{renderItem(item, index)}</GridItem>
 				</div>
 			))}
@@ -107,4 +89,3 @@ const MasonryGrid = <T,>({
 }
 
 export default MasonryGrid
-

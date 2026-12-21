@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowDownCircle, Sparkles, Equal } from 'lucide-react'
+import { ArrowDownCircle, Equal, Sparkles } from 'lucide-react'
 
 interface ChampionStatusBadgesProps {
 	hasBuffs: boolean
@@ -12,12 +12,7 @@ interface ChampionStatusBadgesProps {
 /**
  * Status badges component for champion card
  */
-export const ChampionStatusBadges = ({
-	hasBuffs,
-	hasNerfs,
-	buffCount,
-	nerfCount,
-}: ChampionStatusBadgesProps) => {
+export const ChampionStatusBadges = ({ hasBuffs, hasNerfs, buffCount, nerfCount }: ChampionStatusBadgesProps) => {
 	return (
 		<div className="mt-2 flex gap-2">
 			{hasBuffs && (
