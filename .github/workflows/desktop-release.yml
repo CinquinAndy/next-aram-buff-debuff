@@ -91,4 +91,4 @@ jobs:
             (« Informations complémentaires » puis « Exécuter quand même »). Voir desktop/README.md.
           releaseDraft: false
           prerelease: false
-          includeUpdaterJson: true
+          uploadUpdaterJson: true
