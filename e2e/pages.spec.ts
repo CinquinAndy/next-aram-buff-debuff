@@ -47,6 +47,17 @@ test('the page is not wider than the screen', async ({ page }) => {
 	expect(width).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0)
 })
 
+/** Without its stylesheet the page keeps its text and images: read styles that only src/app/globals.css gives */
+test('the home page is styled', async ({ page }) => {
+	await page.goto('/')
+	await expect(cards(page)).toHaveCount(CHAMPION_COUNT)
+
+	// Rule written by hand, then Tailwind classes: `max-w-7xl` and the grid of cards
+	await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(0, 0, 1)')
+	await expect(page.locator('main')).toHaveCSS('max-width', '1280px')
+	await expect(page.locator('main > :last-child')).toHaveCSS('display', 'grid')
+})
+
 test.describe('unknown address', () => {
 	// The browser itself logs the 404 as a console error
 	test.use({ checkErrors: false })
@@ -56,5 +67,7 @@ test.describe('unknown address', () => {
 
 		expect(response?.status()).toBe(404)
 		await expect(page.getByText('This page could not be found.')).toBeVisible()
+		// Next styles its own 404 text inline: the link of the layout shows that the stylesheet applies here too
+		await expect(page.getByRole('link', { name: 'ForHives' })).toHaveCSS('position', 'fixed')
 	})
 })
