@@ -20,9 +20,6 @@ npm run build        # Build for production
 npm run lint         # Run Biome linter/formatter checks
 npm run lint:fix     # Auto-fix linting issues
 npm run check        # Same as lint:fix
-
-# Precommit
-npm run precommit    # Run lint-staged (configured via Husky)
 ```
 
 ## Code Style
@@ -126,7 +123,9 @@ of your champion, your team and the ARAM bench. See `desktop/README.md`.
   Opens on the Mayhem tab (most played queue); Mayhem cards also show ability changes, ARAM changes Mayhem removes,
   and a "Mayhem" badge on stats Mayhem sets
 - **ChampionCard** (`src/app/components/ChampionCard.tsx`): Individual champion display with splash art and stats
-- **Header** (`src/app/components/Header.tsx`): Top navigation with search and sort controls
+- **Header** (`src/app/components/Header.tsx`): Top navigation with search and sort controls.
+  Search (`matchesSearch`, `src/app/utils/aramUtils.ts`) ignores case, spaces and punctuation; cards show `displayName`,
+  image files are named after `champion.name`
 
 ### Data Model
 

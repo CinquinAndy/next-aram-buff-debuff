@@ -328,7 +328,6 @@ npm run build            # Build for production
 npm run start            # Start production server
 npm run lint             # Check code quality
 npm run test:scraping    # Test wiki scraping
-npm run init:pocketbase  # Initialize PocketBase
 ```
 
 ## Next Steps
