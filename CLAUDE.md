@@ -105,9 +105,18 @@ This project uses **Biome** (not ESLint/Prettier). Configuration in `biome.json`
 
 - `pnpm test`: unit tests of the parser and validation on saved copies of the module (`tests/fixtures`),
   and an integration test of the whole refresh chain with the network mocked
+- `pnpm test:smoke` (after `pnpm build`): `next start` in front of a fake PocketBase (`scripts/appli-test.ts`), read
+  with fetch: page, API routes, headers, static files; then a second instance whose PocketBase answers 500.
+  `ERROR_TEXTS` lists what a broken page says: update it in the same commit as the message
+- `pnpm test:e2e` (after `pnpm build`): Playwright, Chromium only, desktop and mobile, same fake PocketBase (`e2e/*.spec.ts`):
+  every page, images through `/_next/image`, search, modes, sort. Fails on any console or page error.
+  The first interaction of a test is repeated until the page reacts (hydration); no fixed waits
 - `pnpm test:live`: real network (wiki, Data Dragon, and the production site when `PROD_URL` is set);
-  fails when the data is empty or more than 2 patches behind. Run daily by `donnees-wiki.yml`
-- CI (`.github/workflows/ci.yml`): frozen install, `pnpm typecheck`, `pnpm test`, `pnpm build`
+  fails when the data is empty or more than 2 patches behind, when a champion has no image in the repository,
+  or when the production page shows no champions or no image. Run daily by `donnees-wiki.yml`
+- CI (`.github/workflows/ci.yml`): frozen install, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`,
+  `pnpm test:smoke`, `pnpm test:e2e`. All in the job "Types, tests et build", which branch protection requires by name:
+  keep the name, and add new checks to this job
 
 ### Desktop client (`desktop/`)
 
