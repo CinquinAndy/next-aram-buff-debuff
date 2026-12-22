@@ -26,7 +26,13 @@ export const SortDropdown = ({
 
 	return (
 		<div className="flex gap-2">
-			<Button variant="outline" size="icon" onClick={onToggleDirection} className="h-9 w-9">
+			<Button
+				variant="outline"
+				size="icon"
+				onClick={onToggleDirection}
+				className="h-9 w-9"
+				aria-label="Reverse sort order"
+			>
 				{isSortAsc ? <SortAsc className={'h-4 w-4'} /> : <SortDesc className={'h-4 w-4'} />}
 			</Button>
 			<DropdownMenu>
