@@ -1,4 +1,5 @@
 import type { GameMode } from '@/app/components/GameModeSelector'
+import { championKey } from '@/app/lib/mayhem'
 import {
 	type AramStats,
 	type Champion,
@@ -6,6 +7,24 @@ import {
 	type ModificationScore,
 	STAT_WEIGHTS,
 } from '@/app/lib/types'
+
+/**
+ * Name to show: as the wiki writes it ("Lee Sin"), or the key ("LeeSin") for older data.
+ * Image files are named after `champion.name`, not after this.
+ */
+export const championDisplayName = (champion: Champion): string => champion.displayName ?? champion.name
+
+/**
+ * Whether a champion matches the search field, whatever the case, spaces and punctuation:
+ * "lee sin", "LeeSin" and "cho'gath" all find their champion. An empty field matches everyone;
+ * a text without any letter matches no one.
+ */
+export const matchesSearch = (champion: Champion, searchTerm: string): boolean => {
+	if (searchTerm.trim() === '') return true
+	const key = championKey(searchTerm)
+	if (key === '') return false
+	return championKey(championDisplayName(champion)).includes(key) || championKey(champion.name).includes(key)
+}
 
 /**
  * Default stats when no modifications exist
