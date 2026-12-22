@@ -1,61 +1,35 @@
 import { Suspense } from 'react'
 import AramGrid from '@/app/components/AramStats'
-import { fetchPageData } from '@/app/lib/actions'
+import { fetchPageData, type PageData } from '@/app/lib/actions'
 
 // Force dynamic rendering to get fresh data
 export const dynamic = 'force-dynamic'
 
-async function ChampionDataFetcher() {
-	try {
-		const { champions, patchInfos, mayhem } = await fetchPageData()
-
-		if (Object.keys(champions).length === 0) {
-			return (
-				<div className="p-8 max-w-2xl mx-auto">
-					<div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
-						<h2 className="text-xl font-bold text-yellow-800 mb-3">⚠️ No Data Available</h2>
-						<p className="text-yellow-700 mb-4">
-							The PocketBase cache is empty. Please populate it by calling the refresh endpoint:
-						</p>
-						<code className="block bg-yellow-100 p-3 rounded text-sm">
-							curl -X POST {typeof window !== 'undefined' ? window.location.origin : ''}/api/refresh -H
-							&quot;authorization: Bearer $REFRESH_SECRET&quot;
-						</code>
-					</div>
-				</div>
-			)
-		}
-
-		return <AramGrid championsData={champions} patchInfos={patchInfos} mayhem={mayhem} />
-	} catch (error) {
-		const isEmptyCache = error instanceof Error && error.message.includes('No data available')
-
-		if (isEmptyCache) {
-			return (
-				<div className="p-8 max-w-2xl mx-auto">
-					<div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-						<h2 className="text-xl font-bold text-blue-800 mb-3">📦 PocketBase Cache Empty</h2>
-						<p className="text-blue-700 mb-4">
-							No ARAM data found in PocketBase. Please populate the cache by calling:
-						</p>
-						<code className="block bg-blue-100 p-3 rounded text-sm mb-4">curl -X POST /api/refresh</code>
-						<p className="text-blue-600 text-sm">
-							This will scrape the League of Legends wiki and populate the database with the latest ARAM champion data.
-						</p>
-					</div>
-				</div>
-			)
-		}
-
-		return (
-			<div className="p-8 max-w-2xl mx-auto">
-				<div className="bg-red-50 border border-red-200 rounded-lg p-6">
-					<h2 className="text-xl font-bold text-red-800 mb-3">❌ Error</h2>
-					<p className="text-red-700">{error instanceof Error ? error.message : 'Something went wrong'}</p>
-				</div>
+/** The visitor can do nothing about it: no detail here, it goes to the server log */
+function DataUnavailable() {
+	return (
+		<div className="p-8 max-w-2xl mx-auto">
+			<div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
+				{/* The smoke test recognises a broken page by this title */}
+				<h2 className="text-xl font-bold text-blue-800 mb-3">No Data Available</h2>
+				<p className="text-blue-700">
+					The champion data cannot be loaded right now. Please try again in a few minutes.
+				</p>
 			</div>
-		)
+		</div>
+	)
+}
+
+async function ChampionDataFetcher() {
+	let pageData: PageData
+	try {
+		pageData = await fetchPageData()
+	} catch (error) {
+		console.error('Page: champion data unavailable', error)
+		return <DataUnavailable />
 	}
+	const { champions, patchInfos, mayhem } = pageData
+	return <AramGrid championsData={champions} patchInfos={patchInfos} mayhem={mayhem} />
 }
 
 export default async function Page() {
