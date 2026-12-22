@@ -17,7 +17,8 @@ const DDRAGON = 'https://ddragon.leagueoflegends.com/api/versions.json'
 const MAYHEM = 'https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem'
 const MAYHEM_SNAPSHOT =
 	'https://raw.githubusercontent.com/CinquinAndy/next-aram-buff-debuff/donnees-wiki/ARAM_Mayhem.html'
-const PB_RECORD = 'https://lol.andy-cinquin.fr/api/collections/data/records/latestaramdata1'
+const PB_RECORDS = 'https://lol.andy-cinquin.fr/api/collections/data/records'
+const PB_RECORD = `${PB_RECORDS}/latestaramdata1`
 
 const page = fixture('module-page.html')
 const mayhemPage = fixture('mayhem-page.html')
@@ -234,5 +235,63 @@ describe('refresh chain', () => {
 
 		await vi.waitFor(() => expect(network.saved).toHaveLength(1))
 		expect(network.saved[0].patchVersion).toBe('V26.21')
+	})
+})
+
+describe('saving to PocketBase', () => {
+	const writes = (network: FakeNetwork) =>
+		network.requests
+			.filter(request => request.init?.method === 'PATCH' || request.init?.method === 'POST')
+			.map(request => `${request.init?.method} ${request.url}`)
+
+	/** The record is missing (404) or closed (403) for writes; what a POST creates goes to `created` */
+	async function installRefusedUpdate(updateStatus: number, createStatus = 200) {
+		const network = installNetwork(await storedV2523())
+		const read = network.routes.get(PB_RECORD) as Responder
+		network.routes.set(PB_RECORD, init => (init?.method === 'PATCH' ? text('{}', updateStatus) : read(init)))
+		const created: { id: string; content: WikiFetchResult }[] = []
+		network.routes.set(PB_RECORDS, init => {
+			if (createStatus === 200) created.push(JSON.parse(String(init?.body)))
+			return text('{}', createStatus)
+		})
+		return { network, created }
+	}
+
+	it('creates the record, under its fixed id, when there is none to update', async () => {
+		const { network, created } = await installRefusedUpdate(404)
+		const service = await loadService()
+
+		await service.getData({ forceRefresh: true })
+
+		expect(writes(network)).toEqual([`PATCH ${PB_RECORD}`, `POST ${PB_RECORDS}`])
+		expect(created).toHaveLength(1)
+		expect(created[0].id).toBe('latestaramdata1')
+		expect(created[0].content.patchVersion).toBe('V26.21')
+		expect(Object.keys(created[0].content.data)).toHaveLength(173)
+	})
+
+	it('does not create a record when the update is refused', async () => {
+		const { network, created } = await installRefusedUpdate(403)
+		const service = await loadService()
+
+		const result = await service.getData({ forceRefresh: true })
+
+		expect(result.fromCache).toBe(false)
+		expect(writes(network)).toEqual([`PATCH ${PB_RECORD}`])
+		expect(created).toHaveLength(0)
+	})
+
+	it('waits before trying again when nothing could be saved', async () => {
+		const { network, created } = await installRefusedUpdate(404, 403)
+		const service = await loadService()
+
+		await service.getData({ forceRefresh: true })
+		expect(created).toHaveLength(0)
+		expect(writes(network)).toHaveLength(2)
+
+		// The stored data is still old, but the next page view must not start the whole refresh again
+		await service.getDataFromCache()
+		await new Promise(resolve => setTimeout(resolve, 50))
+		expect(writes(network)).toHaveLength(2)
 	})
 })

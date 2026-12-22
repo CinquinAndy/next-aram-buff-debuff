@@ -36,8 +36,23 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       # Test de fumée : lance l'appli construite avec `next start`, comme en production, devant un faux
-      # PocketBase local, et vérifie que l'accueil, les routes d'API et /api/health répondent avec le contenu attendu
+      # PocketBase local, et vérifie que l'accueil, les routes d'API et /api/health répondent avec le contenu attendu,
+      # puis ce que voit un visiteur quand PocketBase est en panne
       - run: pnpm test:smoke
+      # Parcours dans Chromium, sur le même build. Dans ce job et pas à part : la protection de main exige
+      # ce job par son nom, donc Renovate ne peut pas fusionner sans ces parcours
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm test:e2e
+      - name: Garder le rapport des parcours en échec
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rapport-playwright
+          path: |
+            playwright-report
+            test-results
+          if-no-files-found: ignore
+          retention-days: 7
 
   client-bureau:
     name: Client de bureau (tests et compilation)

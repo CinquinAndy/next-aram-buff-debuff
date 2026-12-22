@@ -18,6 +18,7 @@
     "test": "vitest run",
     "test:live": "vitest run --config vitest.live.config.ts",
     "test:smoke": "tsx scripts/test-fumee.ts",
+    "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
     "snapshot:wiki": "tsx scripts/instantane-wiki.ts"
   },
@@ -37,6 +38,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
