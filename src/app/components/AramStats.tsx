@@ -9,7 +9,12 @@ import { MayhemGlobalChanges } from '@/app/components/MayhemGlobalChanges'
 import { SOURCES_CONFIG } from '@/app/config/sources'
 import type { PageData } from '@/app/lib/actions'
 import type { Champion } from '@/app/lib/types'
-import { calculateModificationScoreForMode, getAvailableGameModes, getGameModeStats } from '@/app/utils/aramUtils'
+import {
+	calculateModificationScoreForMode,
+	getAvailableGameModes,
+	getGameModeStats,
+	matchesSearch,
+} from '@/app/utils/aramUtils'
 
 export default function AramGrid({
 	championsData,
@@ -44,9 +49,7 @@ export default function AramGrid({
 	// Filter and sort based on user preferences
 	const sortedChampions = useMemo(() => {
 		// Filter by search term
-		const filtered = baseChampionsList.filter(champion =>
-			champion.name.toLowerCase().includes(searchTerm.toLowerCase())
-		)
+		const filtered = baseChampionsList.filter(champion => matchesSearch(champion, searchTerm))
 
 		// Add mode-specific stats for display
 		const withStats = filtered.map(champion => ({

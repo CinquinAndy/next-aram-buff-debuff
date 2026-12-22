@@ -9,12 +9,10 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "precommit": "lint-staged",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "check": "biome check --write .",
     "test:scraping": "bun scripts/test-scraping.ts",
-    "init:pocketbase": "bun scripts/init-pocketbase.ts",
     "test": "vitest run",
     "test:live": "vitest run --config vitest.live.config.ts",
     "test:smoke": "tsx scripts/test-fumee.ts",
@@ -33,7 +31,6 @@
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "shadcn-ui": "0.9.5",
     "tailwind-merge": "3.7.3"
   },
   "devDependencies": {

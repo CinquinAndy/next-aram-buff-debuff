@@ -46,10 +46,14 @@ export const Header = ({
 									onChange={e => onSearch(e.target.value)}
 									className="w-full pl-10 pr-4 text-white"
 								/>
-								<ResetIcon
-									className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 cursor-pointer text-slate-400"
+								<button
+									type="button"
+									aria-label="Reset search and sorting"
+									className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-slate-400"
 									onClick={reset}
-								/>
+								>
+									<ResetIcon className="h-4 w-4" />
+								</button>
 							</div>
 
 							<SortDropdown

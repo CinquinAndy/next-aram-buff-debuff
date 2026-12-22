@@ -6,7 +6,12 @@ import { ChampionStatusBadges } from '@/app/components/ChampionStatusBadges'
 import type { GameMode } from '@/app/components/GameModeSelector'
 import { StatDisplay } from '@/app/components/StatDisplay'
 import type { AramStats, Champion } from '@/app/lib/types'
-import { analyzeChampionStats, calculateModificationScoreFromStats, formatStatValue } from '@/app/utils/aramUtils'
+import {
+	analyzeChampionStats,
+	calculateModificationScoreFromStats,
+	championDisplayName,
+	formatStatValue,
+} from '@/app/utils/aramUtils'
 
 const STAT_LABELS: Record<keyof AramStats, string> = {
 	dmg_dealt: 'Damage Dealt',
@@ -35,6 +40,7 @@ export const ChampionCard: React.FC<ChampionCardProps> = ({ champion, rank, game
 	const score = calculateModificationScoreFromStats(stats)
 	const hasModifications = Object.values(stats).some(v => v !== undefined && v !== 1)
 	const analysis = analyzeChampionStats(stats)
+	const displayName = championDisplayName(champion)
 	const mayhem = gameMode === 'mayhem' ? champion.mayhem : undefined
 	// ARAM changes Mayhem sets back to neutral: invisible otherwise, the card only lists modified stats
 	const removedInMayhem = (mayhem?.overridden ?? []).filter(
@@ -49,7 +55,7 @@ export const ChampionCard: React.FC<ChampionCardProps> = ({ champion, rank, game
 					height={200}
 					width={300}
 					src={`/images/champions/${champion.name === 'Wukong' ? 'MonkeyKing' : champion.name}_splash.jpg`}
-					alt={champion.name}
+					alt={displayName}
 					className="h-full w-full object-cover transition-all ease-in group-hover:scale-105"
 				/>
 
@@ -69,7 +75,7 @@ export const ChampionCard: React.FC<ChampionCardProps> = ({ champion, rank, game
 
 				<div className="absolute bottom-0 left-0 right-0 p-4">
 					<div className="flex items-baseline justify-between">
-						<h3 className="text-2xl font-bold text-white">{champion.name}</h3>
+						<h3 className="text-2xl font-bold text-white">{displayName}</h3>
 						<div className="text-sm text-white/80"></div>
 					</div>
 
