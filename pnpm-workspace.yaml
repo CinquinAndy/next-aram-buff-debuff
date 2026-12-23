@@ -8,4 +8,4 @@ allowBuilds:
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - next
-  - '@next/*'
+  - "@next/*"
