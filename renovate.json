@@ -63,11 +63,11 @@
 			]
 		},
 		{
-			"description": "La CI reproduit la prod Railpack, qui prend pnpm 9 d'après le lockfile v9. pnpm 10 et plus bloquent les scripts d'installation (esbuild) et divergeraient de la prod.",
+			"description": "pnpm est fixé par `packageManager` dans package.json, que la CI et la prod Railpack lisent toutes les deux.",
 			"matchPackageNames": ["pnpm"],
 			"matchUpdateTypes": ["major"],
 			"prBodyNotes": [
-				"La production (Railpack) prend pnpm 9 d'après le lockfile. Cette PR ne change que la CI : ne fusionner qu'après avoir fixé la même version pour la prod (champ `packageManager` de package.json) et vérifié un déploiement."
+				"pnpm 11 a retiré `onlyBuiltDependencies` (package.json) : le remplacer par `allowBuilds` dans `pnpm-workspace.yaml`, dans la même PR, sinon le script d'esbuild est bloqué."
 			]
 		}
 	]
