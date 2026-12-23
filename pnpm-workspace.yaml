@@ -1,0 +1,3 @@
+# Depuis pnpm 11, un script d'installation non autorisé fait échouer `pnpm install`.
+allowBuilds:
+  esbuild: true
