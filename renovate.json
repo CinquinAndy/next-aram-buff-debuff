@@ -44,6 +44,17 @@
 			"automerge": false
 		},
 		{
+			"description": "Tauri : chaque paquet npm et son crate montent dans la même PR, la CLI refuse de construire si leurs versions mineures diffèrent.",
+			"matchPackageNames": ["@tauri-apps/**", "tauri", "tauri-build", "tauri-plugin-*"],
+			"groupName": "tauri"
+		},
+		{
+			"description": "Crates Tauri : monter aussi la version écrite dans Cargo.toml. En ne touchant que Cargo.lock, `cargo update --precise` échoue sur une mineure, car tauri-plugin reste verrouillé sur l'ancien tauri-utils.",
+			"matchManagers": ["cargo"],
+			"matchPackageNames": ["tauri", "tauri-build", "tauri-plugin-*"],
+			"rangeStrategy": "bump"
+		},
+		{
 			"description": "La CI reproduit la prod Railpack : Node 26, fixé par le fichier .node-version (que Railpack lit avant RAILPACK_NODE_VERSION). Monter Node et @types/node seulement en même temps que la prod.",
 			"matchPackageNames": ["node", "@types/node"],
 			"matchUpdateTypes": ["major"],
