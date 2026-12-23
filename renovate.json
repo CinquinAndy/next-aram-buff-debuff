@@ -67,7 +67,7 @@
 			"matchPackageNames": ["pnpm"],
 			"matchUpdateTypes": ["major"],
 			"prBodyNotes": [
-				"pnpm 11 a retiré `onlyBuiltDependencies` (package.json) : le remplacer par `allowBuilds` dans `pnpm-workspace.yaml`, dans la même PR, sinon le script d'esbuild est bloqué."
+				"Les scripts d'installation autorisés sont dans `allowBuilds` (`pnpm-workspace.yaml`). La prod installe avec les scripts : vérifier que celui d'esbuild tourne encore."
 			]
 		}
 	]
