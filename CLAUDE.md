@@ -74,7 +74,8 @@ This project uses **Biome** (not ESLint/Prettier). Configuration in `biome.json`
    - Singleton service for PocketBase interactions
    - Stores ARAM data at `https://lol.andy-cinquin.fr`
    - Collection: `data`, Record ID: `latestaramdata1` (must be exactly 15 chars)
-   - Implements upsert logic (try update, create if not found)
+   - Implements upsert logic (try update, create if not found). When the creation is refused because the id exists,
+     one more update decides: accepted = another refresh had just created the record, refused = real failure
    - Methods: `getData()`, `saveData()`, `checkHealth()`, `listRecords()`
 
 4. **ImageService** (`src/app/services/ImageService.ts`):
@@ -93,7 +94,8 @@ This project uses **Biome** (not ESLint/Prettier). Configuration in `biome.json`
 - **POST /api/refresh**: Manually trigger data refresh from the sources
   - Requires `authorization: Bearer <REFRESH_SECRET>` (constant-time check, `src/app/lib/refreshAuth.ts`);
     answers 503 when `REFRESH_SECRET` is not set, 401 when the header is wrong
-  - Answers 502 (`success: false`) when every source failed and the stored data was kept
+  - Answers 502 (`success: false`) when every source failed and the stored data was kept, or when PocketBase
+    did not save the new data (`saved: false` in the result of `WikiDataService.getData`)
 - **GET /api/refresh/info**: Age, patch, data revision and source of the stored data
 - **GET /api/champions**: every champion with its ARAM and Mayhem values (`toPublicChampions`, `src/app/lib/publicApi.ts`),
   CORS open, read by the desktop client. Bump `PUBLIC_API_VERSION` on a breaking change: the client refuses unknown versions

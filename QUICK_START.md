@@ -242,7 +242,7 @@ curl -X POST http://localhost:3000/api/refresh \
 ### Scenario 3: Automated Updates
 ```bash
 # Setup cron job to refresh daily
-0 0 * * * curl -X POST https://your-domain.com/api/refresh \
+0 0 * * * curl --fail -X POST https://your-domain.com/api/refresh \
   -H "Authorization: Bearer $REFRESH_SECRET"
 ```
 
@@ -253,9 +253,11 @@ curl -X POST http://localhost:3000/api/refresh \
 
 ### Refresh fails (502 on /api/refresh)
 **Check:**
-1. The logs: `HttpService: request refused` shows the status and Cloudflare headers
-2. The `donnees-wiki` branch copy is recent (workflow "Données du wiki")
-3. See SCRAPING_GUIDE.md
+1. `PocketBase did not save the data` in the answer: PocketBase refused the write (wrong or expired `POCKETBASE_TOKEN`)
+   or is down; `PocketBaseService: Error saving data` in the logs gives the status
+2. The logs: `HttpService: request refused` shows the status and Cloudflare headers
+3. The `donnees-wiki` branch copy is recent (workflow "Données du wiki")
+4. See SCRAPING_GUIDE.md
 
 ### 503 on /api/refresh
 **Cause:** `REFRESH_SECRET` is not set on the server: the route stays closed until it is
@@ -316,7 +318,7 @@ curl -X POST https://your-domain.com/api/refresh \
 Setup cron job or scheduled task:
 ```bash
 # Daily at midnight
-0 0 * * * curl -X POST https://your-domain.com/api/refresh \
+0 0 * * * curl --fail -X POST https://your-domain.com/api/refresh \
   -H "Authorization: Bearer $REFRESH_SECRET"
 ```
 

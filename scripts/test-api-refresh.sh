@@ -47,6 +47,7 @@ if [ "$http_code" = "200" ]; then
     fi
 else
     echo "❌ Failed with status $http_code"
+    exit 1
 fi
 
 echo ""

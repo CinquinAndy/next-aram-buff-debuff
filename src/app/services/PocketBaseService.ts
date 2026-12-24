@@ -46,6 +46,8 @@ export interface WikiFetchResult {
 	sourceUpdatedAt?: string
 	/** ARAM: Mayhem overrides; kept from the previous refresh when the Mayhem page fails */
 	mayhem?: MayhemData
+	/** After a refresh: whether PocketBase accepted the write. Not stored. */
+	saved?: boolean
 }
 
 export class PocketBaseService {
@@ -171,11 +173,14 @@ export class PocketBaseService {
 			// Try to update first
 			const updateUrl = this.getUrl(`${POCKETBASE_CONFIG.ENDPOINTS.RECORDS}/${POCKETBASE_CONFIG.RECORD_ID}`)
 
-			const updateResponse = await fetch(updateUrl, {
-				method: 'PATCH',
-				headers: this.getHeaders(),
-				body: JSON.stringify({ content }),
-			})
+			const update = () =>
+				fetch(updateUrl, {
+					method: 'PATCH',
+					headers: this.getHeaders(),
+					body: JSON.stringify({ content }),
+				})
+
+			const updateResponse = await update()
 
 			if (updateResponse.ok) {
 				console.info('PocketBaseService: Data updated successfully')
@@ -197,19 +202,40 @@ export class PocketBaseService {
 					}),
 				})
 
+				if (await this.isDuplicateId(createResponse)) {
+					// Either another refresh has just created the record (expected), or it was there all along and
+					// its update rule refuses us, which PocketBase also answers with a 404: a second update tells
+					console.info('PocketBaseService: Record already exists, updating it')
+					const retryResponse = await update()
+					if (!retryResponse.ok) {
+						throw new Error(`Update failed: HTTP ${retryResponse.status}, the record exists but cannot be updated`)
+					}
+					console.info('PocketBaseService: Data updated successfully')
+					return true
+				}
+
 				if (!createResponse.ok) {
-					throw new Error(`Create failed: ${createResponse.statusText}`)
+					throw new Error(`Create failed: HTTP ${createResponse.status} ${createResponse.statusText}`)
 				}
 
 				console.info('PocketBaseService: Data created successfully')
 				return true
 			}
 
-			throw new Error(`Update failed: ${updateResponse.statusText}`)
+			throw new Error(`Update failed: HTTP ${updateResponse.status} ${updateResponse.statusText}`)
 		} catch (error) {
 			console.error('PocketBaseService: Error saving data:', error)
 			return false
 		}
+	}
+
+	/**
+	 * Tell whether PocketBase refused a creation because the id is already taken
+	 */
+	private async isDuplicateId(response: Response): Promise<boolean> {
+		if (response.status !== 400) return false
+		const body = await response.json().catch(() => null)
+		return Boolean(body?.data?.id)
 	}
 
 	/**
