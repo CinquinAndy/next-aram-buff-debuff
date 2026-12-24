@@ -253,8 +253,8 @@ curl -X POST http://localhost:3000/api/refresh \
 
 ### Refresh fails (502 on /api/refresh)
 **Check:**
-1. `PocketBase did not save the data` in the answer: PocketBase refused the write;
-   `PocketBaseService: Error saving data` in the logs gives the status
+1. `PocketBase did not save the data` in the answer: PocketBase refused the write, for example because
+   `POCKETBASE_TOKEN` is missing; `PocketBaseService: Error saving data` in the logs gives the status
 2. The logs: `HttpService: request refused` shows the status and Cloudflare headers
 3. The `donnees-wiki` branch copy is recent (workflow "Données du wiki")
 4. See SCRAPING_GUIDE.md
