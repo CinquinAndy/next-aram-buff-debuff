@@ -55,6 +55,8 @@ This project uses **Biome** (not ESLint/Prettier). Configuration in `biome.json`
    - Every source goes through `parseChampionData` (`src/app/lib/wikiParser.ts`) and `validateChampionData`
      (`src/app/lib/dataValidation.ts`); data that is empty, partial, or older than the stored data is never saved.
      When no source passes, the stored data is kept and returned with `fromCache: true`
+   - A refresh first reads the stored data, without the Next.js cache (`readData`). A missing or empty record is a
+     first refresh; a failed read stops the refresh and nothing is written
    - Stale-while-revalidate: when the PocketBase data is older than the TTL, a page view starts a background
      refresh (`after()`), one at a time, retried at most once an hour after a failure
    - Patch shown = current game patch from Data Dragon `versions.json[0]` (16.21.1 → V26.21);
@@ -76,7 +78,7 @@ This project uses **Biome** (not ESLint/Prettier). Configuration in `biome.json`
    - Collection: `data`, Record ID: `latestaramdata1` (must be exactly 15 chars)
    - Implements upsert logic (try update, create if not found). When the creation is refused because the id exists,
      one more update decides: accepted = another refresh had just created the record, refused = real failure
-   - Methods: `getData()`, `saveData()`, `checkHealth()`, `listRecords()`
+   - Methods: `getData()`, `readData()` (throws on a failed read), `saveData()`, `checkHealth()`, `listRecords()`
 
 4. **ImageService** (`src/app/services/ImageService.ts`):
    - Singleton service for managing champion images
@@ -96,6 +98,7 @@ This project uses **Biome** (not ESLint/Prettier). Configuration in `biome.json`
     answers 503 when `REFRESH_SECRET` is not set, 401 when the header is wrong
   - Answers 502 (`success: false`) when every source failed and the stored data was kept, or when PocketBase
     did not save the new data (`saved: false` in the result of `WikiDataService.getData`)
+  - Answers 500 when the stored data could not be read, or when nothing is stored and every source failed
 - **GET /api/refresh/info**: Age, patch, data revision and source of the stored data
 - **GET /api/champions**: every champion with its ARAM and Mayhem values (`toPublicChampions`, `src/app/lib/publicApi.ts`),
   CORS open, read by the desktop client. Bump `PUBLIC_API_VERSION` on a breaking change: the client refuses unknown versions

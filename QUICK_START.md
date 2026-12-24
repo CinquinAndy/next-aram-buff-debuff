@@ -253,11 +253,15 @@ curl -X POST http://localhost:3000/api/refresh \
 
 ### Refresh fails (502 on /api/refresh)
 **Check:**
-1. `PocketBase did not save the data` in the answer: PocketBase refused the write (wrong or expired `POCKETBASE_TOKEN`)
-   or is down; `PocketBaseService: Error saving data` in the logs gives the status
+1. `PocketBase did not save the data` in the answer: PocketBase refused the write;
+   `PocketBaseService: Error saving data` in the logs gives the status
 2. The logs: `HttpService: request refused` shows the status and Cloudflare headers
 3. The `donnees-wiki` branch copy is recent (workflow "Données du wiki")
 4. See SCRAPING_GUIDE.md
+
+### 500 on /api/refresh: `PocketBase could not be read`
+**Cause:** PocketBase is down, or `POCKETBASE_TOKEN` is wrong or expired. Nothing was written, the stored data is intact.
+`PocketBaseService: Error fetching data` in the logs gives the status
 
 ### 503 on /api/refresh
 **Cause:** `REFRESH_SECRET` is not set on the server: the route stays closed until it is

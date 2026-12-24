@@ -97,9 +97,17 @@ export class PocketBaseService {
 	/**
 	 * Retrieve the latest ARAM data from PocketBase
 	 * @param noCache - If true, bypass Next.js cache
-	 * @returns WikiFetchResult or null if not found
+	 * @returns WikiFetchResult or null if not found or not readable
 	 */
 	public async getData(noCache: boolean = false): Promise<WikiFetchResult | null> {
+		return this.readData(noCache).catch(() => null)
+	}
+
+	/**
+	 * Same as getData, but a failed read throws: null only means that nothing is stored.
+	 * To use before a write, which would otherwise replace data nobody has seen.
+	 */
+	public async readData(noCache: boolean = false): Promise<WikiFetchResult | null> {
 		try {
 			console.info('PocketBaseService: Fetching data from PocketBase', { noCache })
 
@@ -119,7 +127,8 @@ export class PocketBaseService {
 			const response = await fetch(url, fetchOptions)
 
 			if (!response.ok) {
-				if (response.status === 404) {
+				// PocketBase explains its 404 in JSON; the 404 of a proxy says nothing about the record
+				if (response.status === 404 && typeof (await response.json())?.message === 'string') {
 					console.info('PocketBaseService: No data found (404)')
 					return null
 				}
@@ -127,6 +136,13 @@ export class PocketBaseService {
 			}
 
 			const record: PocketBaseRecord = await response.json()
+			if (record.id !== POCKETBASE_CONFIG.RECORD_ID) {
+				throw new Error('The answer is not the expected record')
+			}
+			if (!record.content?.data) {
+				console.info('PocketBaseService: The record is empty')
+				return null
+			}
 
 			console.info('PocketBaseService: Data retrieved successfully', {
 				patchVersion: record.content.patchVersion,
@@ -146,7 +162,8 @@ export class PocketBaseService {
 			}
 		} catch (error) {
 			console.error('PocketBaseService: Error fetching data:', error)
-			return null
+			// Shown by /api/refresh: no detail here, it is in the log
+			throw new Error('PocketBase could not be read', { cause: error })
 		}
 	}
 

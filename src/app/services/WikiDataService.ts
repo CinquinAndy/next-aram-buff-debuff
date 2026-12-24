@@ -154,7 +154,7 @@ export class WikiDataService {
 	 * Force refresh data from the sources (fetch + validate + save to PocketBase).
 	 * Sources are tried in order; the first one whose data passes validation wins.
 	 * When none does, the last good data stored in PocketBase is returned with fromCache: true,
-	 * and PocketBase is left untouched.
+	 * and PocketBase is left untouched. Throws, without writing, when the stored data cannot be read.
 	 * Fresh data is returned even when PocketBase refuses it: callers must check `saved`.
 	 */
 	public async getData(options: WikiFetchOptions = {}): Promise<WikiFetchResult> {
@@ -162,7 +162,9 @@ export class WikiDataService {
 
 		console.info('WikiDataService: Getting champion data', { forceRefresh, maxAge })
 
-		const stored = await this.pocketbaseService.getData()
+		// Throws when PocketBase cannot be read: saving without the stored data could erase its Mayhem part.
+		// Not from the Next.js cache, which may hold an older copy or hide the failure
+		const stored = await this.pocketbaseService.readData(true)
 
 		if (!forceRefresh && stored && !this.isCacheStale(stored.timestamp, maxAge)) {
 			console.info('WikiDataService: Returning fresh PocketBase data', {
