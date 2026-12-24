@@ -100,6 +100,8 @@ describe('refresh chain', () => {
 
 		const result = await service.getData({ forceRefresh: true })
 
+		// A cached copy could be older than the stored data, or hide that PocketBase is down
+		expect(network.requests[0]).toMatchObject({ url: PB_RECORD, init: { method: 'GET', cache: 'no-store' } })
 		expect(result.fromCache).toBe(false)
 		expect(result.source).toBe('wiki')
 		expect(result.patchVersion).toBe('V26.21')
@@ -194,6 +196,44 @@ describe('refresh chain', () => {
 		expect(kept.fromCache).toBe(false)
 		expect(kept.mayhem).toEqual(storedMayhem)
 		expect(network.saved.at(-1)?.mayhem).toEqual(storedMayhem)
+	})
+
+	it.each<[string, Responder]>([
+		['PocketBase answers 500', () => text('{"status":500,"message":"Something went wrong."}', 500)],
+		['the token is refused', () => text('{"status":403,"message":"Only superusers can perform this action."}', 403)],
+		['a proxy answers 404 instead of PocketBase', () => text('404 page not found', 404)],
+		['the answer is a web page', () => text('<html></html>')],
+		['the answer is not the record', () => text('{"message":"starting"}')],
+		[
+			'the connection fails',
+			() => {
+				throw new TypeError('fetch failed')
+			},
+		],
+	])('writes nothing when the stored data cannot be read: %s', async (_case, failedRead) => {
+		const network = installNetwork()
+		const write = network.routes.get(PB_RECORD) as Responder
+		network.routes.set(PB_RECORD, init => (init?.method === 'PATCH' ? write(init) : failedRead(init)))
+		network.routes.set(MAYHEM, () => text('', 500))
+		const service = await loadService()
+
+		await expect(service.getData({ forceRefresh: true })).rejects.toThrow('PocketBase could not be read')
+		expect(network.saved).toHaveLength(0)
+	})
+
+	it.each<[string, Responder]>([
+		['there is no record', () => text('{"status":404,"message":"The requested resource wasn\'t found."}', 404)],
+		['the record is empty', () => text('{"id":"latestaramdata1","content":null}')],
+	])('saves the first data, even without Mayhem, when %s', async (_case, read) => {
+		const network = installNetwork()
+		const write = network.routes.get(PB_RECORD) as Responder
+		network.routes.set(PB_RECORD, init => (init?.method === 'PATCH' ? write(init) : read(init)))
+		network.routes.set(MAYHEM, () => text('', 500))
+		const service = await loadService()
+
+		const result = await service.getData({ forceRefresh: true })
+		expect(result.saved).toBe(true)
+		expect(network.saved).toHaveLength(1)
 	})
 
 	it('refreshes fresh data that has no Mayhem overrides yet', async () => {
