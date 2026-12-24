@@ -89,6 +89,7 @@ beforeEach(() => {
 
 afterEach(() => {
 	vi.unstubAllGlobals()
+	vi.unstubAllEnvs()
 	vi.restoreAllMocks()
 })
 
@@ -277,6 +278,7 @@ describe('saving to PocketBase', () => {
 		const result = await service.getData({ forceRefresh: true })
 
 		expect(result.fromCache).toBe(false)
+		expect(result.saved).toBe(false)
 		expect(writes(network)).toEqual([`PATCH ${PB_RECORD}`])
 		expect(created).toHaveLength(0)
 	})
@@ -293,5 +295,92 @@ describe('saving to PocketBase', () => {
 		await service.getDataFromCache()
 		await new Promise(resolve => setTimeout(resolve, 50))
 		expect(writes(network)).toHaveLength(2)
+	})
+
+	/** POST /api/refresh with the real services behind it */
+	async function refreshRoute() {
+		vi.resetModules()
+		vi.stubEnv('REFRESH_SECRET', 'secret-de-test')
+		const { POST } = await import('@/app/api/refresh/route')
+		const response = await POST(
+			new Request('http://localhost/api/refresh', {
+				method: 'POST',
+				headers: { authorization: 'Bearer secret-de-test' },
+			})
+		)
+		return { status: response.status, body: await response.json() }
+	}
+
+	/** What PocketBase answers when the id is already taken (0.43) */
+	const DUPLICATE_ID = JSON.stringify({
+		data: { id: { code: 'validation_not_unique', message: 'Value must be unique.' } },
+		message: 'Failed to create record.',
+		status: 400,
+	})
+
+	it.each([
+		['the update is refused', 403, 200, 1],
+		['the creation is refused', 404, 403, 2],
+		['PocketBase is down', 500, 200, 1],
+	])('POST /api/refresh answers 502 when %s', async (_case, updateStatus, createStatus, writesCount) => {
+		const { network } = await installRefusedUpdate(updateStatus, createStatus)
+
+		const { status, body } = await refreshRoute()
+
+		expect(status).toBe(502)
+		expect(body.success).toBe(false)
+		expect(body.error).toMatch(/PocketBase did not save/)
+		// Not taken for a bad source: the next one is not tried
+		expect(writes(network)).toHaveLength(writesCount)
+		expect(network.requests.some(request => request.url === SNAPSHOT)).toBe(false)
+	})
+
+	it('POST /api/refresh answers 502 when PocketBase cannot be reached for the write', async () => {
+		const { network } = await installRefusedUpdate(404)
+		network.routes.set(PB_RECORDS, () => {
+			throw new TypeError('fetch failed')
+		})
+
+		expect((await refreshRoute()).status).toBe(502)
+	})
+
+	it('POST /api/refresh answers 200 when the data is saved, updated or created', async () => {
+		installNetwork(await storedV2523())
+		expect(await refreshRoute()).toMatchObject({ status: 200, body: { success: true } })
+
+		await installRefusedUpdate(404)
+		expect(await refreshRoute()).toMatchObject({ status: 200, body: { success: true } })
+	})
+
+	it('updates the record when another refresh has just created it', async () => {
+		const { network } = await installRefusedUpdate(404)
+		network.routes.set(PB_RECORDS, () => {
+			network.routes.set(PB_RECORD, () => text('{}'))
+			return text(DUPLICATE_ID, 400)
+		})
+
+		expect(await refreshRoute()).toMatchObject({ status: 200, body: { success: true } })
+		expect(writes(network)).toEqual([`PATCH ${PB_RECORD}`, `POST ${PB_RECORDS}`, `PATCH ${PB_RECORD}`])
+	})
+
+	it('fails when the record exists but PocketBase keeps refusing to update it', async () => {
+		const { network } = await installRefusedUpdate(404)
+		network.routes.set(PB_RECORDS, () => text(DUPLICATE_ID, 400))
+
+		expect((await refreshRoute()).status).toBe(502)
+		expect(writes(network)).toHaveLength(3)
+	})
+
+	it('reports a background refresh that was not saved, and still serves the stored data', async () => {
+		await installRefusedUpdate(403)
+		const service = await loadService()
+
+		const cached = await service.getDataFromCache()
+		expect(cached.patchVersion).toBe('V25.23')
+
+		await vi.waitFor(() =>
+			expect(console.error).toHaveBeenCalledWith(expect.stringMatching(/Background refresh failed, PocketBase/))
+		)
+		expect(console.info).not.toHaveBeenCalledWith('WikiDataService: Background refresh done', expect.anything())
 	})
 })

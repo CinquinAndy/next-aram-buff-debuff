@@ -55,6 +55,7 @@ describe('POST /api/refresh', () => {
 			timestamp: 0,
 			data: { Ahri: {} },
 			fromCache: false,
+			saved: true,
 		})
 	})
 

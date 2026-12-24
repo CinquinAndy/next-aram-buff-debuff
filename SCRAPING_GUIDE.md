@@ -28,7 +28,7 @@ La révision des données est le plus récent `["changes"]` du module.
   arrière-plan (au plus un essai par heure après un échec).
 - Manuel : `curl -X POST https://aram-balances-checker.forhives.fr/api/refresh -H "authorization: Bearer $REFRESH_SECRET"`.
   Sans `REFRESH_SECRET` sur le serveur, la route répond 503 ; avec un mauvais en-tête, 401. Réponse 502 si aucune source n'a donné
-  de données valides.
+  de données valides, ou si PocketBase n'a pas enregistré les données.
 - État : `GET /api/refresh/info` (patch, révision, source, date, nombre de champions).
 
 ## Tests

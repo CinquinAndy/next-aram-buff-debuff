@@ -65,6 +65,15 @@ export async function POST(request: Request) {
 			)
 		}
 
+		if (!result.saved) {
+			// The sources answered but nothing was stored: the site keeps showing the old data
+			console.error('API: Refresh failed, PocketBase did not save the data', summary)
+			return NextResponse.json(
+				{ success: false, error: 'PocketBase did not save the data, see the server logs', data: summary },
+				{ status: 502 }
+			)
+		}
+
 		console.info('API: Data refreshed successfully', summary)
 
 		return NextResponse.json({

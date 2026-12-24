@@ -121,6 +121,9 @@ export class WikiDataService {
 					// getData fell back to the stale PocketBase data: the scrape failed
 					this.lastFailedRefreshAt = Date.now()
 					console.warn('WikiDataService: Background refresh failed, keeping stale data')
+				} else if (!result.saved) {
+					// getData has already set the pause before the next try
+					console.error('WikiDataService: Background refresh failed, PocketBase did not save the data')
 				} else if (!result.mayhem) {
 					// Saved without Mayhem data: wait before retrying, every view would refresh otherwise
 					this.lastFailedRefreshAt = Date.now()
@@ -152,6 +155,7 @@ export class WikiDataService {
 	 * Sources are tried in order; the first one whose data passes validation wins.
 	 * When none does, the last good data stored in PocketBase is returned with fromCache: true,
 	 * and PocketBase is left untouched.
+	 * Fresh data is returned even when PocketBase refuses it: callers must check `saved`.
 	 */
 	public async getData(options: WikiFetchOptions = {}): Promise<WikiFetchResult> {
 		const { forceRefresh = false, maxAge = SOURCES_CONFIG.CACHE.DEFAULT_MAX_AGE } = options
@@ -175,6 +179,7 @@ export class WikiDataService {
 				const result = await this.fetchFromSource(source, stored?.data)
 				result.mayhem = (await this.fetchMayhem(result.data)) ?? stored?.mayhem
 				const saved = await this.pocketbaseService.saveData(result)
+				result.saved = saved
 				if (!saved) {
 					// Not persisted: wait before trying again instead of refetching on every view
 					this.lastFailedRefreshAt = Date.now()

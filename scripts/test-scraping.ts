@@ -42,6 +42,10 @@ async function testScraping() {
 				}
 			})
 
+		if (!result.saved) {
+			throw new Error(result.fromCache ? 'No source gave valid data' : 'PocketBase did not save the data')
+		}
+
 		console.log('\n✅ Scraping test successful!')
 		process.exit(0)
 	} catch (error) {
