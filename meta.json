@@ -1,12 +1,12 @@
 {
   "source": "https://wiki.leagueoflegends.com/en-us/Module:ChampionData/data",
-  "sourceUpdatedAt": "2026-12-11T15:24:13.000Z",
+  "sourceUpdatedAt": "2026-12-18T16:07:48.000Z",
   "dataRevision": "V26.24",
   "championsCount": 173,
   "aramChangedCount": 134,
   "mayhem": {
     "source": "https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem",
-    "sourceUpdatedAt": "2026-12-25T12:52:13.000Z",
+    "sourceUpdatedAt": "2026-12-26T02:26:56.000Z",
     "championsCount": 77,
     "wikiConflicts": [
       {
