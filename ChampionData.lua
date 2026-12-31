@@ -5457,7 +5457,7 @@ return {
     ["adaptivetype"]= "Magic",
     ["be"]          = 1575,
     ["rp"]          = 790,
-    ["skill_i"]     = {[1] = "Mirror Image", "Mirror Image 2"},
+    ["skill_i"]     = {[1] = "Mirror Image", [2] = "Mirror Image 2"},
     ["skill_q"]     = {[1] = "Sigil of Malice"},
     ["skill_w"]     = {[1] = "Distortion", [2] = "Distortion 2"},
     ["skill_e"]     = {[1] = "Ethereal Chains"},
